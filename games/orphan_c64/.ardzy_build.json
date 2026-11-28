@@ -1,0 +1,141 @@
+{
+ "orphan_c64.bit": {
+  "board": "s9",
+  "sha256": "93430e7700774db47d5bb8b50ccd56083e397fa7389dd35f6e228fe07992a324",
+  "date": "2026-11-28 17:59",
+  "report": {
+   "board": "s9",
+   "board_name": "Antminer S9",
+   "part": "xc7z010clg400-1",
+   "top": "top",
+   "seconds": 2721,
+   "date": "2026-11-28 17:59",
+   "used": {
+    "LUT": 8774,
+    "FF": 5703,
+    "BRAM": 36,
+    "DSP": 17,
+    "LUT_RAM": 0,
+    "SRL": 2,
+    "CARRY": 588,
+    "BUFG": 3,
+    "MMCM_PLL": 1
+   },
+   "max": {
+    "LUT": 17600,
+    "FF": 35200,
+    "BRAM": 60,
+    "DSP": 80,
+    "PINS": 100
+   },
+   "pins": 47,
+   "clocks": {
+    "clk": {
+     "fmax": 127.73,
+     "need": 100.0,
+     "pass": true
+    },
+    "u_c64.c32": {
+     "fmax": 88.29,
+     "need": 32.72,
+     "pass": true
+    }
+   },
+   "hold_problems": 0,
+   "timing_ok": true,
+   "paths": [
+    {
+     "clock": "clk",
+     "cross": false,
+     "start": "u_c64.fr_b[15]",
+     "end": "u_c64 (logic)",
+     "delay": 7.83,
+     "levels": 12,
+     "logic_ns": 2.1,
+     "route_ns": 5.71,
+     "steps": [
+      {
+       "net": "u_c64.fr_b[15]",
+       "ns": 1.39,
+       "src": "orphan_c64_block.v:219"
+      },
+      {
+       "net": "u_c64 (logic)",
+       "ns": 0.02,
+       "src": ""
+      }
+     ]
+    },
+    {
+     "clock": "u_c64.c32",
+     "cross": false,
+     "start": "u_c64.u_c64.cpu.cpu.n7484_o[0]",
+     "end": "u_c64.u_c64.cpu.cpu.n7575_o[7]",
+     "delay": 11.33,
+     "levels": 17,
+     "logic_ns": 3.2,
+     "route_ns": 8.08,
+     "steps": [
+      {
+       "net": "u_c64.u_c64.cpu.cpu.n7484_o[0]",
+       "ns": 0.69,
+       "src": "fpga64_sid_iec_ghdl.v:6893"
+      },
+      {
+       "net": "u_c64.u_c64.cpu.cpu.busa[0]",
+       "ns": 0.33,
+       "src": "fpga64_sid_iec_ghdl.v:7009"
+      },
+      {
+       "net": "u_c64.u_c64.cpu.cpu.n7575_o[7]",
+       "ns": 0.02,
+       "src": "fpga64_sid_iec_ghdl.v:6963"
+      }
+     ]
+    },
+    {
+     "clock": "posedge clk -> posedge u_c64.c32",
+     "cross": true,
+     "start": "u_c64.up_data[31]",
+     "end": "u_c64.up_data[31]",
+     "delay": 1.86,
+     "levels": 0,
+     "logic_ns": 0.45,
+     "route_ns": 1.41,
+     "steps": [
+      {
+       "net": "u_c64.up_data[31]",
+       "ns": 1.41,
+       "src": "orphan_c64_block.v:63"
+      }
+     ]
+    },
+    {
+     "clock": "posedge u_c64.c32 -> posedge clk",
+     "cross": true,
+     "start": "lvl[7]",
+     "end": "lvl[7]",
+     "delay": 5.88,
+     "levels": 7,
+     "logic_ns": 1.82,
+     "route_ns": 4.05,
+     "steps": [
+      {
+       "net": "lvl[7]",
+       "ns": 0.79,
+       "src": "orphan_leds.v:23"
+      },
+      {
+       "net": "(logic)",
+       "ns": 0.02,
+       "src": "orphan_leds.v:96"
+      }
+     ]
+    }
+   ],
+   "debug": null,
+   "seed": 1,
+   "ethernet_added": false
+  }
+ }
+}

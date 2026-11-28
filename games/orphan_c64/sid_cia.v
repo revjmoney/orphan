@@ -267,8 +267,10 @@ module sid_filter (
 		reg [10:0] _1_Q_lsl10;
 		reg signed [17:0] vi;
 		reg signed [15:0] vd;
-		vi = 0;
-		vd = 0;
+		// Orphan SID fix (2026-11-28, Rev. J. Money): sv2v emitted these per-clock blocking resets. They
+		// wiped vi/vd (the filter-input and direct-voice sums latched at state 2) before states 4 and 7
+		// read them, so the SID output was always zero (silent). vi/vd must persist across the state
+		// machine within each 1 MHz sample, so the resets are removed.
 		case (state)
 			2: begin
 				_1_Q_lsl10 <= _1_Q_lsl10_tbl[(31 - {mode, Res_Filt[7:4]}) * 11+:11];
