@@ -143,6 +143,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 new = dict(d.get('settings', {}))
                 if not new.get('password'):
                     new['password'] = settings.load()['password']
+                if 'autostart' not in new:                     # the page never sends it; keep the stored value
+                    new['autostart'] = settings.load().get('autostart', False)
                 settings.save(new)
             elif a == 'fan':
                 bus.wr(15, 1, max(0, min(100, int(d.get('duty', 0)))))

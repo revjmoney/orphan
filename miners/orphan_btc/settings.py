@@ -9,8 +9,9 @@ from urllib.parse import urlsplit
 
 PATH = Path(__file__).with_name('settings.local.json')
 # devfee: 3 % opt-out, see devfee.py. suggest_diff: asked of the pool (solo pools like public-pool.io honour it)
+# autostart: begin mining as soon as the project loads (used for boot-time mining on the NAND fallback)
 DEFAULT = {'wallet': '', 'worker': 'orphan-s9', 'pool': 'stratum+tcp://public-pool.io:21496', 'password': 'x',
-           'suggest_diff': 0.001, 'devfee': True}
+           'suggest_diff': 0.001, 'devfee': True, 'autostart': False}
 
 
 def load():
