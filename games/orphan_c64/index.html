@@ -309,10 +309,13 @@ function drawFrame(words, sys) {
 }
 function playSound(s16, stereo) {
   if (!actx) return;
-  const nch = stereo ? 2 : 1, n = Math.floor(s16.length / nch), buf = actx.createBuffer(nch, n, rate);
+  const mono = !!sysInfo.mono_low;                  // C64: real sample in the low 16 bits of each word, high 16 bits are garbage -> play mono, drop them
+  const nch = (stereo && !mono) ? 2 : 1;            // output channels
+  const step = (stereo || mono) ? 2 : 1;            // int16 stride per frame in the source (mono_low words still carry 2 int16)
+  const n = Math.floor(s16.length / step), buf = actx.createBuffer(nch, n, rate);
   const dc = playSound.dc || (playSound.dc = [0, 0]);
   for (let c = 0; c < nch; c++) { const ch = buf.getChannelData(c); let d = dc[c];
-    for (let i = 0; i < n; i++) { const v = s16[i * nch + c] / 32768; d += (v - d) * 0.002; ch[i] = (v - d) * 1.6; }
+    for (let i = 0; i < n; i++) { const v = s16[i * step + c] / 32768; d += (v - d) * 0.002; ch[i] = (v - d) * 1.6; }
     dc[c] = d; }
   const src = actx.createBufferSource(); src.buffer = buf; src.connect(gainN);
   const now = actx.currentTime; if (playAt < now + 0.02 || playAt > now + 0.4) playAt = now + 0.08;

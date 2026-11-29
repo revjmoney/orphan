@@ -66,7 +66,10 @@ SYSTEMS = {
              'stereo': True, 'audio_hz': 100e6 * 9.875 / 69 / 298, 'keyboard': 'ascii'},
     # Commodore 64: 384 x 240, 8 VIC-II colour numbers of 4 bits a word, 48 words a line; .prg into RAM; PS/2 keys
     'C641': {'name': 'Commodore 64', 'dir': 'c64', 'ext': '.prg', 'w': 384, 'h': 240, 'words': 11520,
-             'stereo': True, 'audio_hz': 100e6 * 11.125 / 34 / 681, 'keyboard': 'ps2'},
+             'stereo': True, 'audio_hz': 100e6 * 11.125 / 34 / 681, 'keyboard': 'ps2', 'mono_low': True},
+    # mono_low: the SID is mono. Each 32-bit audio word carries the real sample in its LOW 16 bits; the HIGH 16
+    # bits are garbage (a bursty impulse glitch). 'stereo' only makes the 8001 raw path take [0::2] (the low half);
+    # the web player must NOT play the high half as a right channel or it squeals on quiet passages.
     # PC Engine: 256 x 240, 3 dots of 9 bits (GRB) a word, 86 words a line; the HuCard in the DDR (like NES2)
     # Atari 7800: 320 x 240, 4 MARIA colour codes of 8 bits a word, 80 words a line
     'A781': {'name': 'Atari 7800', 'dir': 'a78', 'ext': '.a78', 'w': 320, 'h': 240, 'words': 19200,
@@ -854,7 +857,7 @@ def attract():
 
 def status():
     return json.dumps({'state': state, 'hwpads': nes_pads_state(), 'hwports': state.get('hwpads', ''),
-                       'hwnever': state.get('hwnever', []), 'games': game_list(), 'audio_hz': AUDIO_HZ, 'system': SYS['name'], 'hwpad_design': SYS_ID in HW_PAD_DESIGNS, 'keyboard': SYS.get('keyboard', False),
+                       'hwnever': state.get('hwnever', []), 'games': game_list(), 'audio_hz': AUDIO_HZ, 'system': SYS['name'], 'hwpad_design': SYS_ID in HW_PAD_DESIGNS, 'keyboard': SYS.get('keyboard', False), 'mono_low': SYS.get('mono_low', False),
                        'w': SYS['w'], 'h': SYS['h'], 'ext': SYS['ext'], 'roms': ROMS}).encode()
 
 
