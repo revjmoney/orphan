@@ -27,6 +27,7 @@
 #include <atomic>
 #include <deque>
 #include <fstream>
+#include <map>
 #include <chrono>
 #include <csignal>
 #include <cstdio>
@@ -353,9 +354,17 @@ struct Daemon {
             while (smining) {
                 sminer.poll_once(20);
                 ssink.tick(mono_now());
-                bool any = false;
-                for (L3Board* b : smine_boards) any = any || b->powered();
-                if (!any) { logline("mine L3+: no L3+ board powered any more, mining stops"); break; }
+                fleet::follow_powered(smine_boards, powered_l3(), [this](L3Board* b) {
+                    if (!b->op.try_lock()) return false;       // still powering on, or busy: next time round
+                    if (!b->powered()) { b->op.unlock(); return false; }
+                    ssink.kick();
+                    logline("mine L3+: " + fleet::jname(b->header()) + " joined");
+                    return true;
+                }, [](L3Board* b) {
+                    b->op.unlock();
+                    logline("mine L3+: " + fleet::jname(b->header()) + " went off");
+                });
+                if (smine_boards.empty()) { logline("mine L3+: no L3+ board powered any more, mining stops"); break; }
             }
             sminer.stop();
             ssink.stop();
@@ -636,11 +645,24 @@ struct Daemon {
         mining = true;
         mine_thread = std::thread([this] {
             for (Board* b : mine_boards) b->op.lock();
+            std::map<Board*, double> retry;            // a board whose cores did not open: not before this time
             while (mining) {
                 miner.poll_once(20);
-                bool any = false;
-                for (Board* b : mine_boards) any = any || b->powered();
-                if (!any) { logline("mine: no board powered any more, mining stops"); break; }
+                fleet::follow_powered(mine_boards, powered_boards(), [this, &retry](Board* b) {
+                    if (mono_now() < retry[b] || !b->op.try_lock()) return false;
+                    if (!b->powered() || !b->open_cores(0)) {
+                        b->op.unlock();
+                        retry[b] = mono_now() + 30;
+                        return false;
+                    }
+                    logline("mine: " + fleet::jname(b->header()) + " joined, works with the next pool job");
+                    return true;
+                }, [this](Board* b) {
+                    sink.forget(&b->chain());
+                    b->op.unlock();
+                    logline("mine: " + fleet::jname(b->header()) + " went off");
+                });
+                if (mine_boards.empty()) { logline("mine: no board powered any more, mining stops"); break; }
             }
             miner.stop();
             sink.stop();
@@ -1289,10 +1311,10 @@ struct Daemon {
                 std::vector<int> chips;
                 if (c == "set_chip") chips.push_back(n);
                 else if (c == "set_row") for (int k = 0; k < 3; k++) chips.push_back(3 * n + k);
-                else for (int i = 0; i < l->chips(); i++) if (!l->chip_off(i)) chips.push_back(i);
+                else chips = fleet::set_all_chips(l->chips(), [l](int i) { return l->chip_off(i); });
                 std::string why;
                 if (!l->set_chips(chips, mhz, off, why)) return "failed: " + why + "\n";
-                if (c == "set_all") remember_power(jh, 0, mhz);   // START MINING brings it back at this clock
+                if (fleet::remember_clock(c, off, mhz)) remember_power(jh, 0, mhz);   // START MINING brings it back at this clock
                 ssink.kick();                      // the chips start on a fresh work now, not in up to 19 s
                 return "clock set\n";
             }
@@ -1304,11 +1326,11 @@ struct Daemon {
             int mhz = off ? 0 : std::atoi(m.c_str());
             if (c == "set_chip") chips.push_back(n);
             else if (c == "set_row") for (int k = 0; k < 3; k++) chips.push_back(3 * n + k);
-            else for (int i = 0; i < b->chips(); i++) if (!b->chip_off(i)) chips.push_back(i);
+            else chips = fleet::set_all_chips(b->chips(), [b](int i) { return b->chip_off(i); });
             if (!off && (mhz < 200 || mhz > 650)) return "failed: clock 200 to 650 MHz, or off\n";
             std::string why;
             if (!b->set_chips(chips, mhz, off, why)) return "failed: " + why + "\n";
-            if (c == "set_all") remember_power(b->header(), b->volts_set(), mhz);   // START MINING brings it back here
+            if (fleet::remember_clock(c, off, mhz)) remember_power(b->header(), b->volts_set(), mhz);   // START MINING brings it back here
             return "clock set\n";
         }
         if (c == "hold" || c == "diag" || c == "rstprobe") {   // each powers an off board itself: Rev present

@@ -97,6 +97,7 @@ private:
     double hold_until_ = 0;            // HOLD: chips in reset (no temperatures), powered until this time
     int pic_ver_ = -1;
     double volts_set_ = -1, volts_read_ = -1;
+    void chips_up(int mhz, const std::vector<int>& each, const std::vector<bool>& off);
     bool dcdc_up(double volts, bool rst_run, std::string& why);   // DC-DC on, no chip bring-up (diagnostics)
     int count_at(int div);             // chips answering at a baud divider
 };

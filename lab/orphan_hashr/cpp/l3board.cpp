@@ -38,6 +38,66 @@ int L3Board::count_chips(double seconds) {          // replies to "read reg 0 fr
     return n;
 }
 
+// Chips reset, counted, addressed, clocked and opened; voltage is up already. each / off: every chip's own clock (a
+// clock change); empty: all at mhz. Throws when no chip answers or on a stop.
+void L3Board::chips_up(int mhz, const std::vector<int>& each, const std::vector<bool>& off) {
+    for (int k = 0; k < 2; k++) {              // stock: reset low 500 ms, high, twice
+        hr_.header(h_, true, false);
+        if (!wait(0.5)) throw std::runtime_error("stopped");
+        hr_.header(h_, true, true);
+        if (!wait(0.5)) throw std::runtime_error("stopped");
+    }
+    int n = count_chips(2.0);
+    say("chip count: " + std::to_string(n) + " (72 expected)");
+    if (n == 0) throw std::runtime_error("no chip answered the count");
+    tx(bm85::cmd_chain_inactive());
+    sleep_s(0.03);
+    for (int a = 0; a < 256 / bm85::INTERVAL; a++) {          // 85 addresses, as stock (extras are harmless)
+        tx(bm85::cmd_set_address(uint8_t(a * bm85::INTERVAL)));
+        sleep_s(0.01);
+    }
+    chips_ = std::min(bm85::CHIPS, count_chips(1.0));
+    say("after addressing: " + std::to_string(chips_) + " chips");
+    int actual = 0;
+    uint32_t word = bm85::pll_for(mhz, &actual);
+    std::vector<int> clocks(size_t(bm85::CHIPS), actual);
+    std::vector<bool> offs(size_t(bm85::CHIPS), false);
+    if (each.size() == clocks.size()) {        // a clock change: every chip its own
+        clocks = each;
+        offs = off;
+        for (int i = 0; i < chips_; i++) {
+            int got = 0;
+            tx(bm85::cmd_pll(bm85::chip_addr(i), bm85::pll_for(clocks[size_t(i)], &got)));
+            sleep_s(0.002);
+        }
+    } else tx(bm85::cmd_pll(-1, word));
+    { std::lock_guard<std::mutex> l(sm_); cmhz_ = clocks; coff_ = offs; mhz_ = pacing_mhz(cmhz_, coff_); }
+    sleep_s(0.01);
+    tx(bm85::cmd_write_imm(-1, bm85::REG_MISC, 0x103a4041));
+    sleep_s(0.002);
+    for (uint8_t host : bm85::TEMP_HOSTS) {
+        tx(bm85::cmd_write_imm(host, bm85::REG_MISC, 0x707a4041));   // sensor-host bits
+        sleep_s(0.002);
+    }
+    sleep_s(0.1);
+    for (uint8_t host : bm85::TEMP_HOSTS) {    // the board sensor (I2C 0x98) behind each host chip
+        tx(bm85::cmd_write_imm(host, bm85::REG_I2C, 0x00009803));
+        sleep_s(0.01);
+    }
+    static const int blocks[12] = {0, 1, 2, 3, 4, 5, 8, 9, 10, 11, 12, 13};
+    for (int b : blocks) {                     // "open block": wire 00 i 00 01
+        tx(bm85::cmd_write_imm(-1, bm85::REG_CORE, 0x01000000u | uint32_t(b) << 8));
+        sleep_s(0.01);
+    }
+    for (uint8_t host : bm85::TEMP_HOSTS) {    // core-temperature select, stock default 2: wire 00 02 03 00
+        tx(bm85::cmd_write_imm(host, bm85::REG_CORE, 0x00030200));
+        sleep_s(0.01);
+    }
+    tx(bm85::cmd_ticket_mask(0xFF));
+    sleep_s(0.01);
+    chain_.flush(false, false, true);
+}
+
 bool L3Board::power_on(int mhz, std::string& why) {
     if (power_ != OFF) { why = "busy"; return false; }
     power_ = STARTING;
@@ -65,56 +125,8 @@ bool L3Board::power_on(int mhz, std::string& why) {
         fan_.powered(true);
         timer_end_ = now() + Board::ptimer.seconds;
         if (!wait(5.0)) throw std::runtime_error("stopped");      // stock waits 5 s after DC-DC on
-        for (int k = 0; k < 2; k++) {              // stock: reset low 500 ms, high, twice
-            hr_.header(h_, true, false);
-            if (!wait(0.5)) throw std::runtime_error("stopped");
-            hr_.header(h_, true, true);
-            if (!wait(0.5)) throw std::runtime_error("stopped");
-        }
-        int n = count_chips(2.0);
-        say("chip count: " + std::to_string(n) + " (72 expected)");
-        if (n == 0) throw std::runtime_error("no chip answered the count");
-        tx(bm85::cmd_chain_inactive());
-        sleep_s(0.03);
-        for (int a = 0; a < 256 / bm85::INTERVAL; a++) {          // 85 addresses, as stock (extras are harmless)
-            tx(bm85::cmd_set_address(uint8_t(a * bm85::INTERVAL)));
-            sleep_s(0.01);
-        }
-        chips_ = std::min(bm85::CHIPS, count_chips(1.0));
-        say("after addressing: " + std::to_string(chips_) + " chips");
-        int actual = 0;
-        tx(bm85::cmd_pll(-1, bm85::pll_for(mhz, &actual)));
-        mhz_ = actual;
-        sleep_s(0.01);
-        tx(bm85::cmd_write_imm(-1, bm85::REG_MISC, 0x103a4041));
-        sleep_s(0.002);
-        for (uint8_t host : bm85::TEMP_HOSTS) {
-            tx(bm85::cmd_write_imm(host, bm85::REG_MISC, 0x707a4041));   // sensor-host bits
-            sleep_s(0.002);
-        }
-        sleep_s(0.1);
-        for (uint8_t host : bm85::TEMP_HOSTS) {    // the board sensor (I2C 0x98) behind each host chip
-            tx(bm85::cmd_write_imm(host, bm85::REG_I2C, 0x00009803));
-            sleep_s(0.01);
-        }
-        static const int blocks[12] = {0, 1, 2, 3, 4, 5, 8, 9, 10, 11, 12, 13};
-        for (int b : blocks) {                     // "open block": wire 00 i 00 01
-            tx(bm85::cmd_write_imm(-1, bm85::REG_CORE, 0x01000000u | uint32_t(b) << 8));
-            sleep_s(0.01);
-        }
-        for (uint8_t host : bm85::TEMP_HOSTS) {    // core-temperature select, stock default 2: wire 00 02 03 00
-            tx(bm85::cmd_write_imm(host, bm85::REG_CORE, 0x00030200));
-            sleep_s(0.01);
-        }
-        tx(bm85::cmd_ticket_mask(0xFF));
-        sleep_s(0.01);
-        chain_.flush(false, false, true);
+        chips_up(mhz, {}, {});
         power_ = ON;
-        {
-            std::lock_guard<std::mutex> l(sm_);
-            cmhz_.assign(size_t(bm85::CHIPS), mhz_.load());
-            coff_.assign(size_t(bm85::CHIPS), false);
-        }
         say("ON: " + std::to_string(chips_) + " chips at " + std::to_string(mhz_) + " MHz");
         return true;
     } catch (const std::exception& e) {
@@ -172,7 +184,7 @@ int L3Board::pacing_mhz(const std::vector<int>& mhz, const std::vector<bool>& of
 bool L3Board::set_chips(const std::vector<int>& chips, int mhz, bool off, std::string& why) {
     if (!powered()) { why = "power is off"; return false; }
     int actual = 0;
-    uint32_t word = bm85::pll_for(off ? 0 : mhz, &actual);    // 0 gives the table's lowest (100 MHz)
+    bm85::pll_for(off ? 0 : mhz, &actual);         // 0 gives the table's lowest (100 MHz)
     std::vector<int> next;
     std::vector<bool> noff;
     { std::lock_guard<std::mutex> l(sm_); next = cmhz_; noff = coff_; }
@@ -186,30 +198,26 @@ bool L3Board::set_chips(const std::vector<int>& chips, int mhz, bool off, std::s
         say("clock change refused: " + why);
         return false;
     }
-    // As on the S9 (a BM1387 whose PLL changes while it hashes stops finding nonces until its cores open again):
-    // hold the works, set the PLLs, let them lock, open each chip's cores again, then the caller sends a fresh work.
+    // As on the S9, the clock is only set on freshly reset chips (2026-11-29, J7: 72 chips 100 -> 384 MHz live, the
+    // board went silent and was cut 60 s later). The voltage stays; works are held meanwhile and the caller sends a
+    // fresh one.
     std::lock_guard<std::mutex> g(uart);
     hold_ = true;
     sleep_s(0.05);
-    for (int i : chips) {
-        tx(bm85::cmd_pll(bm85::chip_addr(i), word));
-        sleep_s(0.002);
+    int had = chips_;
+    try {
+        chips_up(actual, next, noff);
+        if (chips_ != had) throw std::runtime_error(std::to_string(chips_) + " of " + std::to_string(had) + " chips came back");
+    } catch (const std::exception& e) {
+        hold_ = false;
+        why = std::string("the chips did not restart after the clock change: ") + e.what();
+        power_off(why);
+        return false;
     }
-    sleep_s(0.2);
-    static const int blocks[12] = {0, 1, 2, 3, 4, 5, 8, 9, 10, 11, 12, 13};
-    for (int i : chips)
-        for (int b : blocks) {
-            tx(bm85::cmd_write_imm(bm85::chip_addr(i), bm85::REG_CORE, 0x01000000u | uint32_t(b) << 8));
-            sleep_s(0.002);
-        }
-    {
-        std::lock_guard<std::mutex> l(sm_);
-        for (int i : chips) { cmhz_[size_t(i)] = actual; coff_[size_t(i)] = off; }
-        mhz_ = pacing_mhz(cmhz_, coff_);
-    }
+    last_temp_t_ = now();                          // no temperature was read while the chips restarted
     hold_ = false;
     say(std::to_string(chips.size()) + " chip(s): " + (off ? "OFF (" + std::to_string(actual) + " MHz)" : std::to_string(actual) + " MHz") +
-        ", cores opened again, board pace " + std::to_string(mhz_.load()) + " MHz");
+        ", chips restarted, board pace " + std::to_string(mhz_.load()) + " MHz");
     return true;
 }
 

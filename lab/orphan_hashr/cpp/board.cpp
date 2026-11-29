@@ -116,6 +116,43 @@ bool Board::temp_init() {
     return false;
 }
 
+// Chips in reset, then released, counted, addressed, clocked and switched to the working baud. Voltage is up already.
+// each / off: every chip's own clock (a clock change); empty: all at mhz. Throws when no chip answers or on a stop.
+void Board::chips_up(int mhz, const std::vector<int>& each, const std::vector<bool>& off) {
+    hr_.header(h_, true, false);
+    if (!wait(1.0)) throw std::runtime_error("stopped");
+    hr_.header(h_, true, true);                // release: low = held, high = run
+    if (!wait(1.0)) throw std::runtime_error("stopped");
+    int n = 0;
+    for (int t = 0; t < COUNT_TRIES && n < bm::CHIPS; t++) {
+        n = count();
+        say("chip count: " + std::to_string(n));
+    }
+    if (n == 0) throw std::runtime_error("no chip answered the count");
+    address_pass();
+    chips_ = std::min(bm::CHIPS, std::max(count(), count()));   // a stray reply never makes it 64
+    say("after addressing: " + std::to_string(chips_) + " chips");
+    int actual = mhz;
+    bm::pll_for(mhz, &actual);                 // bmminer order: frequency, then baud, then temperature
+    std::vector<int> clocks(size_t(chips_), actual);
+    std::vector<bool> offs(size_t(chips_), false);
+    if (clocks.size() == each.size()) { clocks = each; offs = off; }
+    for (int i = 0; i < chips_; i++)
+        cmd(bm::cmd_write_reg(bm::chip_addr(i), bm::REG_PLL, bm::pll_for(clocks[size_t(i)], &actual)));
+    { std::lock_guard<std::mutex> g(sm_); cmhz_ = clocks; coff_ = offs; mhz_ = pacing_mhz(cmhz_, coff_); }
+    if (!wait(0.2)) throw std::runtime_error("stopped");
+    div_ = bm::baud_div_for_freq(mhz_);
+    cmd(bm::cmd_write_reg(-1, bm::REG_MISC, bm::misc_value(div_, false)));
+    chain_.queue_baud(uint16_t(bm::cpb_for_div(div_)));
+    sleep_s(0.05);
+    drain_regs();
+    uint32_t v;
+    bool ok = read_reg(0, bm::REG_ADDR, v, 0.15) && (v >> 16) == bm::CHIP_ID;
+    say(std::string("after the baud switch (divider ") + std::to_string(div_) + ") chip 0 " +
+        (ok ? "answers" : "is SILENT"));
+    temp_init();
+}
+
 bool Board::power_on(double volts, int mhz, std::string& why) {
     if (power_ != OFF) { why = "busy"; return false; }
     power_ = STARTING;
@@ -148,35 +185,7 @@ bool Board::power_on(double volts, int mhz, std::string& why) {
         fan_.powered(true);
         timer_end_ = now() + ptimer.seconds;
         if (!wait(10.0)) throw std::runtime_error("stopped");      // settle with reset held (bmminer)
-        hr_.header(h_, true, false);
-        if (!wait(1.0)) throw std::runtime_error("stopped");
-        hr_.header(h_, true, true);                // release: low = held, high = run
-        if (!wait(1.0)) throw std::runtime_error("stopped");
-        int n = 0;
-        for (int t = 0; t < COUNT_TRIES && n < bm::CHIPS; t++) {
-            n = count();
-            say("chip count: " + std::to_string(n));
-        }
-        if (n == 0) throw std::runtime_error("no chip answered the count");
-        address_pass();
-        chips_ = std::min(bm::CHIPS, std::max(count(), count()));   // a stray reply never makes it 64
-        say("after addressing: " + std::to_string(chips_) + " chips");
-        int actual = mhz;
-        uint32_t word = bm::pll_for(mhz, &actual);  // bmminer order: frequency, then baud, then temperature
-        for (int i = 0; i < chips_; i++) cmd(bm::cmd_write_reg(bm::chip_addr(i), bm::REG_PLL, word));
-        mhz_ = actual;
-        { std::lock_guard<std::mutex> g(sm_); cmhz_.assign(size_t(chips_), mhz_); coff_.assign(size_t(chips_), false); }
-        if (!wait(0.2)) throw std::runtime_error("stopped");
-        div_ = bm::baud_div_for_freq(mhz_);
-        cmd(bm::cmd_write_reg(-1, bm::REG_MISC, bm::misc_value(div_, false)));
-        chain_.queue_baud(uint16_t(bm::cpb_for_div(div_)));
-        sleep_s(0.05);
-        drain_regs();
-        uint32_t v;
-        bool ok = read_reg(0, bm::REG_ADDR, v, 0.15) && (v >> 16) == bm::CHIP_ID;
-        say(std::string("after the baud switch (divider ") + std::to_string(div_) + ") chip 0 " +
-            (ok ? "answers" : "is SILENT"));
-        temp_init();
+        chips_up(mhz, {}, {});
         power_ = ON;
         say("ON: " + std::to_string(chips_) + " chips at " + std::to_string(mhz_) + " MHz");
         return true;
@@ -370,7 +379,7 @@ bool Board::set_volts(double v, std::string& why) {
 bool Board::set_chips(const std::vector<int>& chips, int mhz, bool off, std::string& why) {
     if (!powered()) { why = "power is off"; return false; }
     int actual = 0;
-    uint32_t word = bm::pll_for(off ? 0 : mhz, &actual);      // pll_for clamps: 0 gives the table's minimum
+    bm::pll_for(off ? 0 : mhz, &actual);           // pll_for clamps: 0 gives the table's minimum
     std::vector<int> next;
     { std::lock_guard<std::mutex> l(sm_); next = cmhz_; }
     for (int i : chips) {
@@ -382,35 +391,42 @@ bool Board::set_chips(const std::vector<int>& chips, int mhz, bool off, std::str
         say("clock change refused: " + why);
         return false;
     }
-    // A BM1387 whose PLL changes while its cores hash stops finding nonces until its cores are opened again
-    // (2026-11-25, J6 200 -> 300 MHz while mining: nonces stopped, going back to 200 did not help). bmminer only sets
-    // the clock before open_core. So: stop the chain, set the clock, let the PLL lock, open the cores again, pace the
-    // jobs for the new clock, and give the chain back to whoever fed it.
+    // A BM1387 whose PLL changes while its cores hash loses cores, and opening them again does not bring them all back
+    // (2026-11-29, J8 375 -> 450 MHz: 77 % of the nonces at every clock afterwards, a fresh start 100 %). bmminer only
+    // sets the clock on freshly reset chips. So: stop the chain, reset the chips, bring them up at the new clocks as a
+    // power-on does (the voltage stays), open the cores and give the chain back to whoever fed it.
+    std::vector<bool> noff;
+    { std::lock_guard<std::mutex> l(sm_); noff = coff_; }
+    for (int i : chips) noff[size_t(i)] = off;
     std::lock_guard<std::mutex> g(uart);
     bool was_run = chain_.running(), was_builder = chain_.from_builder();
-    if (was_run) {
+    int had = chips_;
+    bool ok = true;
+    try {
         chain_.run(false);
         chain_.source(false);
-        chain_.flush(true, false, false);
-    }
-    for (int i : chips) {
-        cmd(bm::cmd_write_reg(bm::chip_addr(i), bm::REG_PLL, word));
-        { std::lock_guard<std::mutex> l(sm_); cmhz_[size_t(i)] = actual; coff_[size_t(i)] = off; }
-    }
-    { std::lock_guard<std::mutex> l(sm_); mhz_ = pacing_mhz(cmhz_, coff_); }
-    sleep_s(0.2);                                  // PLL lock (power_on waits the same)
-    bool ok = true;
-    if (was_run) {
-        ok = open_cores_held(0);                   // sets the pacing for mhz_ too
-        chain_.source(was_builder);
-        chain_.run(true);
-    } else {
-        chain_.set_timeout(bm::timeout_us(mhz_));
+        chain_.flush(true, true, true);
+        chain_.set_cpb(uint16_t(bm::cpb_for_div(SLOW_DIV)));
+        div_ = SLOW_DIV;
+        chips_up(mhz_, next, noff);
+        if (chips_ != had) throw std::runtime_error(std::to_string(chips_) + " of " + std::to_string(had) + " chips came back");
+        last_temp_t_ = now();                      // no temperature was read while the chips restarted
+        if (was_run) {
+            ok = open_cores_held(0);               // sets the pacing for mhz_ too
+            if (!ok) throw std::runtime_error("the cores did not open");
+            chain_.source(was_builder);
+            chain_.run(true);
+        } else {
+            chain_.set_timeout(bm::timeout_us(mhz_));
+        }
+    } catch (const std::exception& e) {
+        why = std::string("the chips did not restart after the clock change: ") + e.what();
+        power_off(why);
+        return false;
     }
     say(std::to_string(chips.size()) + " chip(s): " + (off ? "OFF" : std::to_string(actual) + " MHz") +
-        (was_run ? (ok ? ", cores opened again" : ", opening the cores again FAILED") : ""));
-    if (!ok) why = "the cores did not open again after the clock change";
-    return ok;
+        ", chips restarted" + (was_run ? ", cores open" : ""));
+    return true;
 }
 
 int Board::pacing_mhz(const std::vector<int>& mhz, const std::vector<bool>& off) {

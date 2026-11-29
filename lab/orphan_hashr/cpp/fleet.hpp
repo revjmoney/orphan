@@ -3,6 +3,7 @@
 // switch off. Pure logic so it can be tested without hardware. by JMSCNC, makers of RotatoCAM.
 // [Rev. J. Money - 2026] GPL-3.0-or-later.
 #pragma once
+#include <algorithm>
 #include <string>
 #include <vector>
 
@@ -32,4 +33,28 @@ struct Remembered { int header; double volts; int mhz; };                       
 struct PowerStep { int header; std::string kind; double volts; int mhz; };
 struct StartPlan { std::vector<PowerStep> power; bool sha = false, scrypt = false; std::vector<std::string> skipped; };
 StartPlan start_plan(const std::vector<Plug>& plugs, const std::vector<Remembered>& mem);
+
+// A running miner's boards follow what is powered: one that went off is let go (leave), one powered on later joins
+// when join() takes it. Called only by the mining thread. (2026-11-29: an L3+ powered 31 s after mining started sat
+// idle, and a board cut while mining kept its lock, so it could not power on again.)
+template <class B, class Join, class Leave>
+void follow_powered(std::vector<B*>& in, const std::vector<B*>& powered, Join join, Leave leave) {
+    for (size_t i = 0; i < in.size();) {
+        if (in[i]->powered()) { i++; continue; }
+        B* b = in[i];
+        in.erase(in.begin() + long(i));
+        leave(b);
+    }
+    for (B* b : powered)
+        if (std::find(in.begin(), in.end(), b) == in.end() && join(b)) in.push_back(b);
+}
+// set_all: every chip that is not OFF; when all of them are OFF, every chip (else the command would do nothing)
+template <class Off>
+std::vector<int> set_all_chips(int n, Off off) {
+    std::vector<int> on, all;
+    for (int i = 0; i < n; i++) { all.push_back(i); if (!off(i)) on.push_back(i); }
+    return on.empty() ? all : on;
+}
+// what a clock command saves for START MINING: never "off" (it would replace the tuned clock by 0 MHz)
+inline bool remember_clock(const std::string& cmd, bool off, int mhz) { return cmd == "set_all" && !off && mhz > 0; }
 }

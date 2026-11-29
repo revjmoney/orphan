@@ -58,6 +58,36 @@ int main() {
     check(sp.sha && !sp.scrypt, "start all: only the S9 miner when there is no L3+");
     sp = fleet::start_plan({}, {});
     check(sp.power.empty() && !sp.sha && !sp.scrypt, "start all: nothing plugged, nothing to do");
+    {   // the boards of a running miner follow what is powered
+        struct Fake { bool on; bool powered() const { return on; } };
+        Fake fa{true}, fb{true}, fc{true};
+        std::vector<Fake*> in = {&fa}, left, joined;
+        bool ready = false;
+        auto join = [&](Fake* f) { if (!ready) return false; joined.push_back(f); return true; };
+        auto leave = [&](Fake* f) { left.push_back(f); };
+        fleet::follow_powered(in, {&fa, &fb}, join, leave);
+        check(in.size() == 1 && left.empty(), "follow: a late board still busy is not taken yet");
+        ready = true;
+        fleet::follow_powered(in, {&fa, &fb}, join, leave);
+        check(in.size() == 2 && in[1] == &fb && joined.size() == 1, "follow: a late board joins the running miner");
+        fleet::follow_powered(in, {&fa, &fb}, join, leave);
+        check(in.size() == 2 && joined.size() == 1, "follow: a board already mining does not join twice");
+        fa.on = false;
+        fleet::follow_powered(in, {&fb, &fc}, join, leave);
+        check(left.size() == 1 && left[0] == &fa && in.size() == 2 && in[1] == &fc,
+              "follow: a board that went off is let go, the rest mine on");
+        fa.on = true;
+        fleet::follow_powered(in, {&fa, &fb, &fc}, join, leave);
+        check(in.size() == 3 && joined.back() == &fa, "follow: the same board joins again after power on");
+        fa.on = fb.on = fc.on = false;
+        fleet::follow_powered(in, {}, join, leave);
+        check(in.empty() && left.size() == 4, "follow: every board off leaves none");
+        check(fleet::set_all_chips(3, [](int i) { return i == 1; }) == std::vector<int>({0, 2}), "set_all: leaves an OFF chip off");
+        check(fleet::set_all_chips(3, [](int) { return true; }) == std::vector<int>({0, 1, 2}), "set_all: every chip OFF brings them all back");
+        check(fleet::remember_clock("set_all", false, 384), "remember: set_all saves the clock");
+        check(!fleet::remember_clock("set_all", true, 0), "remember: set_all off keeps the tuned clock");
+        check(!fleet::remember_clock("set_row", false, 384), "remember: a row is not the board's clock");
+    }
     std::printf("%s %d/%d\n", pass == total ? "PASS" : "FAIL", pass, total);
     return pass == total ? 0 : 1;
 }

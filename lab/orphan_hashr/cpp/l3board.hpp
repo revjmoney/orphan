@@ -58,6 +58,7 @@ private:
     bool wait(double s);
     void tx(const std::vector<uint8_t>& f) { std::lock_guard<std::mutex> g(cmd_mu_); chain_.send_cmd(f); }   // one command at a time
     void say(const std::string& s) { if (log) log("J" + std::to_string(h_ + 1) + " L3+: " + s); }
+    void chips_up(int mhz, const std::vector<int>& each, const std::vector<bool>& off);
     int count_chips(double seconds);
     Hashr& hr_;
     Fan& fan_;

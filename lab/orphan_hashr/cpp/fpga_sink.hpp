@@ -33,6 +33,12 @@ public:
         }
         fed_.clear();
     }
+    void forget(Chain* c) {                        // its board went off: feed it again when it comes back
+        if (!fed_.erase(c)) return;
+        c->run(false);
+        c->source(false);
+        c->flush(true, false, false);
+    }
 private:
     Bus& bus_;
     Builder b_;
