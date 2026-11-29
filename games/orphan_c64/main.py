@@ -253,6 +253,10 @@ def c64_load(name, path):
                 c64_put(0xAE, e)
                 c64_put(0x0277, b'RUN\r')
                 c64_put(0xC6, b'\x04')
+            elif addr >= 0x0200:               # a machine-code program: start it with SYS <load address> (a single-
+                cmd = ('SYS%d\r' % addr).encode()   # file demo's entry is usually its load address). $00xx/$01xx
+                c64_put(0x0277, cmd)                # loaders need the KERNAL LOAD this core has no drive for, so skip.
+                c64_put(0xC6, bytes([len(cmd)]))
             print('loaded %s: $%04x-$%04x' % (name, addr, end - 1), flush=True)
         except OSError as e:
             state.update(error='%s: %s' % (name, e))
