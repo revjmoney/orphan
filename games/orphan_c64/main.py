@@ -247,15 +247,17 @@ def c64_load(name, path):
         try:
             c64_put(addr, body)
             end = addr + len(body)
-            if addr == 0x0801:                 # a BASIC program: its end pointers, then RUN in the keyboard buffer
+            # A BASIC program, or an ML file with a BASIC/SYS stub at $0801 (common for demos that load just below
+            # $0801 but run through it), wants RUN. Spot the stub by the SYS token $9E at $0805. Else it is pure ML.
+            if addr == 0x0801 or (addr < 0x0801 < end and 0x0805 - addr < len(body) and body[0x0805 - addr] == 0x9E):
                 e = bytes([end & 255, end >> 8])
                 c64_put(0x2D, e * 3)           # VARTAB, ARYTAB, STREND
                 c64_put(0xAE, e)
                 c64_put(0x0277, b'RUN\r')
                 c64_put(0xC6, b'\x04')
-            elif addr >= 0x0200:               # a machine-code program: start it with SYS <load address> (a single-
-                cmd = ('SYS%d\r' % addr).encode()   # file demo's entry is usually its load address). $00xx/$01xx
-                c64_put(0x0277, cmd)                # loaders need the KERNAL LOAD this core has no drive for, so skip.
+            elif addr >= 0x0400:               # pure machine code above the BASIC buffers/vectors: start it with
+                cmd = ('SYS%d\r' % addr).encode()   # SYS <load address> (a single-file demo's entry is usually there).
+                c64_put(0x0277, cmd)                # $00xx-$03xx loaders need the KERNAL LOAD this diskless core lacks.
                 c64_put(0xC6, bytes([len(cmd)]))
             print('loaded %s: $%04x-$%04x' % (name, addr, end - 1), flush=True)
         except OSError as e:
