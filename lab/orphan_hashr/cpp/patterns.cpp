@@ -1,4 +1,4 @@
-// [orphan] H4SHR-CH3KR hashrd: factory pattern test. by JMSCNC, makers of RotatoCAM. [Rev. J. Money - 2026] GPL-3.0-or-later.
+// [orphan] H4SHR-CH3KR hashrd: factory pattern test. Copyright (C) 2026 Rev. J. Money / JMSCNC.COM, makers of RotatoCAM. [Rev. J. Money - 2026] GPL-3.0-or-later.
 #include "patterns.hpp"
 #include <chrono>
 #include <cstdio>

@@ -1,5 +1,5 @@
 `timescale 1ns / 1ps
-// [orphan] H4SHR-CH3KR (HASHR): S9 hashboard tester core (slot 1). JMSCNC, makers of RotatoCAM. [Rev. J. Money - 2026]
+// [orphan] H4SHR-CH3KR (HASHR): S9 hashboard tester core (slot 1). Copyright (C) 2026 Rev. J. Money / JMSCNC.COM, makers of RotatoCAM. [Rev. J. Money - 2026]
 // GPL-3.0-or-later.
 //
 // Gives Linux the 9 hashboard headers J1..J9: per header the EN/RST/SWAP control and gating of TX (pin 11) and RST

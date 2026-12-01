@@ -1,6 +1,6 @@
 // [orphan] H4SHR-CH3KR hashrd: the FPGA cores. Slot 1 hashr (pins, RST/EN gating, I2C), slot 2 hr_disp (chains),
 // slots 3 and 4 hr_build (the work builder), slot 15 orphan_fan. Header h: J1 = 0 .. J9 = 8.
-// by JMSCNC, makers of RotatoCAM. [Rev. J. Money - 2026] GPL-3.0-or-later.
+// Copyright (C) 2026 Rev. J. Money / JMSCNC.COM, makers of RotatoCAM. [Rev. J. Money - 2026] GPL-3.0-or-later.
 #pragma once
 #include <atomic>
 #include "mmio.hpp"

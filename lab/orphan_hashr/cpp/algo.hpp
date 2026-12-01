@@ -1,6 +1,6 @@
 // [orphan] H4SHR-CH3KR: what a miner re-hashes with. SHA-256d for S9 (BM1387) boards; scrypt N 1024 r 1 p 1 for
 // L3+ (BM1485) boards, whose difficulty 1 is 65536 x easier (target 0x0000FFFF << 224). The chip returns the nonce
-// big-endian into header bytes 76..79 for both. by JMSCNC, makers of RotatoCAM. [Rev. J. Money - 2026] GPL-3.0-or-later.
+// big-endian into header bytes 76..79 for both. Copyright (C) 2026 Rev. J. Money / JMSCNC.COM, makers of RotatoCAM. [Rev. J. Money - 2026] GPL-3.0-or-later.
 #pragma once
 #include <array>
 #include <cstdint>

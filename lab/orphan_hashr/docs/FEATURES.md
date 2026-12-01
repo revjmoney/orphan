@@ -1,6 +1,6 @@
 # H4SHR-CH3KR: feature and settings log
 
-[Rev. J. Money - 2026] · by JMSCNC, makers of RotatoCAM
+[Rev. J. Money - 2026] · by Rev. J. Money / JMSCNC.COM, makers of RotatoCAM
 
 ## Settings (defaults)
 

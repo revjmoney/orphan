@@ -3,7 +3,7 @@
 // 55 AA + code, pic = 1608.420446 - 170.423497 x V. Learned on the bench (Ghidra teardown 2026-11-23): it powers up in
 // its bootloader (version 0xCC); only 17 and 06 are safe there; 2 ms between transfers; a dummy read resyncs its parser.
 // Flash commands (01..05, 08, 09) are never sent.
-// by JMSCNC, makers of RotatoCAM. [Rev. J. Money - 2026] GPL-3.0-or-later.
+// Copyright (C) 2026 Rev. J. Money / JMSCNC.COM, makers of RotatoCAM. [Rev. J. Money - 2026] GPL-3.0-or-later.
 #pragma once
 #include "hw.hpp"
 #include <cstdint>

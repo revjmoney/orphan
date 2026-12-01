@@ -1,7 +1,7 @@
 // [orphan] H4SHR-CH3KR: the miner against a fake stratum pool on localhost, a fake FPGA (job sink) and fake nonces.
 // Builds on the board (POSIX sockets):
 //   g++ -O2 -std=c++17 -pthread -o test_miner test_miner.cpp miner.cpp algo.cpp scrypt.cpp bm1485.cpp bm1387.cpp stratum.cpp devfee.cpp json.cpp work.cpp sha256.cpp && ./test_miner
-// by JMSCNC, makers of RotatoCAM. [Rev. J. Money - 2026] GPL-3.0-or-later.
+// Copyright (C) 2026 Rev. J. Money / JMSCNC.COM, makers of RotatoCAM. [Rev. J. Money - 2026] GPL-3.0-or-later.
 #include "miner.hpp"
 #include <arpa/inet.h>
 #include <atomic>

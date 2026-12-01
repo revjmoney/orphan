@@ -1,7 +1,7 @@
 // [orphan] H4SHR-CH3KR: checks for the multi-board rules (which plugs have a chain, which board a command means,
 // what the fan follows, what may switch the shared GO line off). Pure logic, no hardware.
 //   g++ -O2 -std=c++17 -o test_fleet test_fleet.cpp fleet.cpp && ./test_fleet
-// by JMSCNC, makers of RotatoCAM. [Rev. J. Money - 2026] GPL-3.0-or-later.
+// Copyright (C) 2026 Rev. J. Money / JMSCNC.COM, makers of RotatoCAM. [Rev. J. Money - 2026] GPL-3.0-or-later.
 #include "fleet.hpp"
 #include <cstdio>
 #include <string>

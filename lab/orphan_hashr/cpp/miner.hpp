@@ -2,7 +2,7 @@
 // set_difficulty, submit), every pool job written into the FPGA builder, every nonce re-hashed on the ARM before a
 // share goes out, the 3 % dev fee slices, reconnect with backoff. The hardware sits behind JobSink and NonceSource so
 // the tests can run it against a fake pool and fake nonces.
-// by JMSCNC, makers of RotatoCAM. [Rev. J. Money - 2026] GPL-3.0-or-later.
+// Copyright (C) 2026 Rev. J. Money / JMSCNC.COM, makers of RotatoCAM. [Rev. J. Money - 2026] GPL-3.0-or-later.
 #pragma once
 #include "algo.hpp"
 #include "devfee.hpp"

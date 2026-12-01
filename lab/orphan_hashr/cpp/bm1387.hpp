@@ -1,6 +1,6 @@
 // [orphan] H4SHR-CH3KR hashrd: BM1387 commands, CRCs, PLL table and Bitmain's pacing (port of bm1387.py).
 // Protocol facts from Bitmain's bmminer for the S9 (driver-btm-c5.c / .h, GPL-3.0) and cgminer driver-gekko (GPL-3.0).
-// by JMSCNC, makers of RotatoCAM. [Rev. J. Money - 2026] GPL-3.0-or-later.
+// Copyright (C) 2026 Rev. J. Money / JMSCNC.COM, makers of RotatoCAM. [Rev. J. Money - 2026] GPL-3.0-or-later.
 #pragma once
 #include <cstdint>
 #include <vector>

@@ -1,5 +1,5 @@
 // [orphan] H4SHR-CH3KR hashrd: a small HTTP/1.1 server for the page (port 8000): one request per connection, LAN and
-// loopback clients only. Standard library and POSIX sockets. by JMSCNC, makers of RotatoCAM.
+// loopback clients only. Standard library and POSIX sockets. Copyright (C) 2026 Rev. J. Money / JMSCNC.COM, makers of RotatoCAM.
 // [Rev. J. Money - 2026] GPL-3.0-or-later.
 #pragma once
 #include <functional>

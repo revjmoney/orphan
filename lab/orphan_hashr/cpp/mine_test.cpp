@@ -1,4 +1,4 @@
-// [orphan] H4SHR-CH3KR hashrd: builder test. by JMSCNC, makers of RotatoCAM. [Rev. J. Money - 2026] GPL-3.0-or-later.
+// [orphan] H4SHR-CH3KR hashrd: builder test. Copyright (C) 2026 Rev. J. Money / JMSCNC.COM, makers of RotatoCAM. [Rev. J. Money - 2026] GPL-3.0-or-later.
 #include "mine_test.hpp"
 #include "work.hpp"
 #include <chrono>

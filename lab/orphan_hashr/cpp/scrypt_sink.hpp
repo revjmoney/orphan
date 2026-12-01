@@ -2,7 +2,7 @@
 // the ARM builds them (no FPGA builder) and sends each through the chain's raw command path; the chain's FPGA work
 // sender stays off. ScryptSink remembers which (job tag, extranonce2) each work id 0..127 carried; NonceRouter splits
 // the one FPGA nonce FIFO between the SHA-256 miner (S9 chains) and the scrypt miner (L3+ chains) and gives L3+ nonces
-// their tags back. by JMSCNC, makers of RotatoCAM. [Rev. J. Money - 2026] GPL-3.0-or-later.
+// their tags back. Copyright (C) 2026 Rev. J. Money / JMSCNC.COM, makers of RotatoCAM. [Rev. J. Money - 2026] GPL-3.0-or-later.
 #pragma once
 #include "miner.hpp"
 #include <deque>

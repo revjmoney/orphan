@@ -9,7 +9,7 @@
 //   fan auto | fan manual <pct> | fan curve <lo_c> <hi_c>
 // Power goes on only on a power_on command (Rev's rule: the owner is there); the renew timer, the 90 C board cut and
 // the 60 s no-temperature cut run once a second.
-// by JMSCNC, makers of RotatoCAM. [Rev. J. Money - 2026] GPL-3.0-or-later.
+// Copyright (C) 2026 Rev. J. Money / JMSCNC.COM, makers of RotatoCAM. [Rev. J. Money - 2026] GPL-3.0-or-later.
 #include "bm1387.hpp"
 #include "board.hpp"
 #include "cyd.hpp"

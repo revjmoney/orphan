@@ -1,7 +1,7 @@
 // [orphan] H4SHR-CH3KR hashrd: one hashboard. Bring-up in bmminer's order, temperatures through the host chip's
 // I2C, opening the cores, and the safety rules (owner-present renew timer, 90 C board cut, 60 s no-temperature cut,
 // fan curve feed). Port of hashr_service.py.
-// by JMSCNC, makers of RotatoCAM. [Rev. J. Money - 2026] GPL-3.0-or-later.
+// Copyright (C) 2026 Rev. J. Money / JMSCNC.COM, makers of RotatoCAM. [Rev. J. Money - 2026] GPL-3.0-or-later.
 #pragma once
 #include "ptimer.hpp"
 #include "bm1387.hpp"

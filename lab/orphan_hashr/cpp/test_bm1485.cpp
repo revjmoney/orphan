@@ -1,7 +1,7 @@
 // [orphan] H4SHR-CH3KR: BM1485 (Antminer L3+, Scrypt) frames against the bytes Bitmain's stock L3+ cgminer sends
 // (lab-work/l3-re/BM1485-L3plus-protocol.md 2.1, 3.1, 3.2, 3.3, 6).
 //   g++ -O2 -std=c++17 -o test_bm1485 test_bm1485.cpp bm1485.cpp bm1387.cpp && ./test_bm1485
-// by JMSCNC, makers of RotatoCAM. [Rev. J. Money - 2026] GPL-3.0-or-later.
+// Copyright (C) 2026 Rev. J. Money / JMSCNC.COM, makers of RotatoCAM. [Rev. J. Money - 2026] GPL-3.0-or-later.
 #include "bm1387.hpp"
 #include "bm1485.hpp"
 #include "l3board.hpp"

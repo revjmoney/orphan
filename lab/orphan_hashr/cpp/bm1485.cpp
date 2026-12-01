@@ -1,5 +1,5 @@
 // [orphan] H4SHR-CH3KR: BM1485 (Antminer L3+) frames. Facts and their sources: lab-work/l3-re/BM1485-L3plus-protocol.md.
-// by JMSCNC, makers of RotatoCAM. [Rev. J. Money - 2026] GPL-3.0-or-later.
+// Copyright (C) 2026 Rev. J. Money / JMSCNC.COM, makers of RotatoCAM. [Rev. J. Money - 2026] GPL-3.0-or-later.
 #include "bm1485.hpp"
 #include "bm1387.hpp"
 

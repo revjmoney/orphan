@@ -1,5 +1,5 @@
 // [orphan] H4SHR-CH3KR hashrd: physical memory window (/dev/mem) and the Ardzy register bus.
-// by JMSCNC, makers of RotatoCAM. [Rev. J. Money - 2026] GPL-3.0-or-later.
+// Copyright (C) 2026 Rev. J. Money / JMSCNC.COM, makers of RotatoCAM. [Rev. J. Money - 2026] GPL-3.0-or-later.
 #pragma once
 #include <cstddef>
 #include <cstdint>

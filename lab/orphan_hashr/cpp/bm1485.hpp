@@ -2,7 +2,7 @@
 // (lab-work/l3-re/BM1485-L3plus-protocol.md). Commands: type 0x40 | all<<4 | cmd (0 address, 1 write, 2 read,
 // 3 inactive), length byte WITHOUT the CRC, CRC5 as the S9 (bm::crc5). Byte-order trap: register immediates go out LSB
 // first, the PLL word MSB first. Works: one 82-byte frame per work id (0..127), ~19 s apart at 384 MHz; replies are the
-// S9's 7-byte frames (nonce = b0..b3 big-endian, work id = b5). by JMSCNC, makers of RotatoCAM.
+// S9's 7-byte frames (nonce = b0..b3 big-endian, work id = b5). Copyright (C) 2026 Rev. J. Money / JMSCNC.COM, makers of RotatoCAM.
 // [Rev. J. Money - 2026] GPL-3.0-or-later.
 #pragma once
 #include <cstdint>

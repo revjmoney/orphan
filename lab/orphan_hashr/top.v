@@ -6,7 +6,7 @@
 // All 9 hashboard headers J1..J9 (pins 5, 11, 12, 15 of each = 36 pins) come in through IOBUFs; HASHR drives a
 // header's TXD and RST only after GO and that header's EN. The two hashboard I2C buses are open drain.
 //   LED D5 lights while a header is driven (while not mining; mining runs the scanner on all 4).
-// by JMSCNC, makers of RotatoCAM. [Rev. J. Money - 2026] GPL-3.0-or-later.
+// Copyright (C) 2026 Rev. J. Money / JMSCNC.COM, makers of RotatoCAM. [Rev. J. Money - 2026] GPL-3.0-or-later.
 // Built on Ardzy (by chryso, GPL-3.0): ardzy_bus, ardzy_info.
 module top (
     inout  wire [35:0] hdr,                 // J1.5 J1.11 J1.12 J1.15, J2.5 .. J9.15

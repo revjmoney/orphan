@@ -1,5 +1,5 @@
 // [orphan] H4SHR-CH3KR hashrd: a small JSON value, reader and writer (stratum lines, the web API). Standard library
-// only. by JMSCNC, makers of RotatoCAM. [Rev. J. Money - 2026] GPL-3.0-or-later.
+// only. Copyright (C) 2026 Rev. J. Money / JMSCNC.COM, makers of RotatoCAM. [Rev. J. Money - 2026] GPL-3.0-or-later.
 #pragma once
 #include <map>
 #include <memory>

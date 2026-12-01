@@ -1,6 +1,6 @@
 // [orphan] H4SHR-CH3KR: checks for hashrd's small HTTP server (request parsing, responses, safe paths, LAN-only).
 //   g++ -O2 -std=c++17 -o test_http test_http.cpp http.cpp && ./test_http
-// by JMSCNC, makers of RotatoCAM. [Rev. J. Money - 2026] GPL-3.0-or-later.
+// Copyright (C) 2026 Rev. J. Money / JMSCNC.COM, makers of RotatoCAM. [Rev. J. Money - 2026] GPL-3.0-or-later.
 #include "http.hpp"
 #include <cstdio>
 #include <string>

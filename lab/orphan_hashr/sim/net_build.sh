@@ -6,7 +6,7 @@
 # the SRL16E message schedule). Then synthesizes the dispatcher with its chains and fails on any SRL in our cores
 # (the Ardzy flow has no -nosrl; the one SRL in the bitstream is Ardzy's own reset synchronizer).
 # A few minutes. Usage (from lab-work/orphan_hashr): sh sim/net_build.sh [tools dir]
-# by JMSCNC, makers of RotatoCAM. [Rev. J. Money - 2026] GPL-3.0-or-later.
+# Copyright (C) 2026 Rev. J. Money / JMSCNC.COM, makers of RotatoCAM. [Rev. J. Money - 2026] GPL-3.0-or-later.
 set -e
 T=${1:-../../ardzy/pc_app/tools/fpga}
 "$T/bin/yosys" -q -p "read_verilog hr_disp.v hr_chain.v hr_crc.v hr_uart.v; synth_xilinx -flatten -abc9 -arch xc7 -top hr_disp; tee -q -o sim/srl_disp.txt stat"

@@ -1,6 +1,6 @@
 // [orphan] H4SHR-CH3KR hashrd: the miner's hardware side. Pool jobs go into the builder's inactive bank and flip in
 // (clean drops queued works); the chains of the powered boards take the builder's works; nonces come from the FPGA's
-// shared nonce FIFO. by JMSCNC, makers of RotatoCAM. [Rev. J. Money - 2026] GPL-3.0-or-later.
+// shared nonce FIFO. Copyright (C) 2026 Rev. J. Money / JMSCNC.COM, makers of RotatoCAM. [Rev. J. Money - 2026] GPL-3.0-or-later.
 #pragma once
 #include "miner.hpp"
 #include <functional>

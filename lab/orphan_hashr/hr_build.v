@@ -19,7 +19,7 @@
 // 2..4 tail = header bytes 72..75, 68..71, 64..67, 5..12 midstate H7..H0); w_take (one clock) hands it over.
 // The extranonce2 is written big-endian (low byte last) over EN2_SIZE bytes at EN2_OFF and never repeats within a
 // flip: when it no longer fits EN2_SIZE bytes (or 48 bits) the builder stops and counts a stall.
-// by JMSCNC, makers of RotatoCAM. [Rev. J. Money - 2026] GPL-3.0-or-later.
+// Copyright (C) 2026 Rev. J. Money / JMSCNC.COM, makers of RotatoCAM. [Rev. J. Money - 2026] GPL-3.0-or-later.
 
 module hr_build #(parameter [3:0] SLOT = 4'd3) (
     input  wire        clk,

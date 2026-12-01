@@ -1,6 +1,6 @@
-H4SHR-CH3KR (orphan_hashr) by JMSCNC, makers of RotatoCAM. [Rev. J. Money - 2026] GPL-3.0-or-later.
+H4SHR-CH3KR (orphan_hashr) by Rev. J. Money / JMSCNC.COM, makers of RotatoCAM. [Rev. J. Money - 2026] GPL-3.0-or-later.
 
-Protocol facts (no code copied):
+Protocol facts (the clock table values in cpp/bm1387.cpp are copied from freq_pll_1385):
   BM1387 command framing, CRC5, registers, clock table (freq_pll_1385), PIC commands, voltage formula, bring-up order
   and temperature sensor access come from Bitmain's bmminer for the Antminer S9 (driver-btm-c5.c / driver-btm-c5.h),
   GPL-3.0, https://github.com/bitmaintech/bmminer-mix

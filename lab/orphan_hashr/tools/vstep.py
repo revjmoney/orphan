@@ -2,6 +2,7 @@
 # voltage on an S9), runs a chip test at each step and stops at the first sign of trouble:
 #   chips dead / weak / bad, hashrate under 108 MH/s, or the chip temperature rising 3 C over the baseline (= wrong way).
 # usage: python3 vstep.py J6 [step] [seconds]     prints one line per step; leaves the last good byte set.
+# Copyright (C) 2026 Rev. J. Money / JMSCNC.COM, makers of RotatoCAM. GPL-3.0-or-later.
 import json, subprocess, sys, time, urllib.request
 
 J = sys.argv[1]

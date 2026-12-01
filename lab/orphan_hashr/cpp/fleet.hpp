@@ -1,6 +1,6 @@
 // [orphan] H4SHR-CH3KR hashrd: the rules for up to three boards at once (chains on J6, J7, J8 in this bitstream):
 // which plug may power on, which board a command means, what the fan follows, and whether the shared GO line may
-// switch off. Pure logic so it can be tested without hardware. by JMSCNC, makers of RotatoCAM.
+// switch off. Pure logic so it can be tested without hardware. Copyright (C) 2026 Rev. J. Money / JMSCNC.COM, makers of RotatoCAM.
 // [Rev. J. Money - 2026] GPL-3.0-or-later.
 #pragma once
 #include <algorithm>

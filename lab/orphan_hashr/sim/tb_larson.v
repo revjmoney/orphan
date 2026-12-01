@@ -2,7 +2,7 @@
 // [orphan] H4SHR-CH3KR: self-checking testbench for orphan_larson (the 4 board LEDs as a breathing scanner while
 // mining). STEP is 4 clocks here, so one sweep end to end is 3 * 256 * 4 clocks.
 //   iverilog -g2005 -o tb_larson.vvp sim/tb_larson.v orphan_larson.v && vvp tb_larson.vvp
-// by JMSCNC, makers of RotatoCAM. [Rev. J. Money - 2026] GPL-3.0-or-later.
+// Copyright (C) 2026 Rev. J. Money / JMSCNC.COM, makers of RotatoCAM. [Rev. J. Money - 2026] GPL-3.0-or-later.
 module tb_larson;
     reg clk = 0, rstn = 0;
     always #5 clk = ~clk;

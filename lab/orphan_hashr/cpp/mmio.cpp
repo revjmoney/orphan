@@ -1,4 +1,4 @@
-// [orphan] H4SHR-CH3KR hashrd: /dev/mem mapping. by JMSCNC, makers of RotatoCAM. [Rev. J. Money - 2026] GPL-3.0-or-later.
+// [orphan] H4SHR-CH3KR hashrd: /dev/mem mapping. Copyright (C) 2026 Rev. J. Money / JMSCNC.COM, makers of RotatoCAM. [Rev. J. Money - 2026] GPL-3.0-or-later.
 #include "mmio.hpp"
 #include <fcntl.h>
 #include <stdexcept>

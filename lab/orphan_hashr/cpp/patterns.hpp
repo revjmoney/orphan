@@ -3,7 +3,7 @@
 // nonce 44..47) for chip NN-1; each nonce lies in that chip's own address slice. For each pattern the chips' works go
 // out one after another at Bitmain's pacing; a chip passes a pattern when its own known nonce comes back.
 // The pattern files are Bitmain's and stay in /opt/ardzy/projects/bitmain_stock (never in a repo).
-// by JMSCNC, makers of RotatoCAM. [Rev. J. Money - 2026] GPL-3.0-or-later.
+// Copyright (C) 2026 Rev. J. Money / JMSCNC.COM, makers of RotatoCAM. [Rev. J. Money - 2026] GPL-3.0-or-later.
 #pragma once
 #include "board.hpp"
 #include <string>

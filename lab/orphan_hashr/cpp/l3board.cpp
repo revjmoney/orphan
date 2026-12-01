@@ -1,5 +1,5 @@
 // [orphan] H4SHR-CH3KR hashrd: one Antminer L3+ hashboard. Facts and sources: lab-work/l3-re/BM1485-L3plus-protocol.md.
-// by JMSCNC, makers of RotatoCAM. [Rev. J. Money - 2026] GPL-3.0-or-later.
+// Copyright (C) 2026 Rev. J. Money / JMSCNC.COM, makers of RotatoCAM. [Rev. J. Money - 2026] GPL-3.0-or-later.
 #include "l3board.hpp"
 #include "board.hpp"
 #include <algorithm>
