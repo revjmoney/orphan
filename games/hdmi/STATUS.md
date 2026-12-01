@@ -1,6 +1,7 @@
 # Orphan HDMI out: PAUSED (2026-11-25)
 
 Rev paused this work to focus on the CYD frame rate. Nothing here is built or wired into any project.
+**Do not build an HDMI adapter yet:** the wiring is not decided and no core outputs HDMI (see docs/headers.md).
 
 - Design and plan (8 tasks, Task 1 in progress) are in the development notes, not in this repo yet.
 

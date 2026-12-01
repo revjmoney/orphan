@@ -102,7 +102,7 @@ Port 8080 by default (`VIZOR_PORT` to change it). Logs: `journalctl -u vizor`.
 ## Next
 
 - The BLITTR core: move the tile scan (54 ms on the ARM) into the FPGA. See `BLITTR.md`.
-- HDMI out on J6/J7 (the PicoDVI way). See `BLITTR.md` and `docs/headers.md`.
+- HDMI out (not built; wiring not decided, do not build an adapter yet). See `BLITTR.md` and `docs/headers.md`.
 
 ---
 [Rev. J. Money - 2026] · by JMSCNC, makers of RotatoCAM · [Buy me a coffee](https://buymeacoffee.com/revjmoney)

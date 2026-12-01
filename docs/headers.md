@@ -63,7 +63,15 @@ Projects with an empty row use no header pins: their picture, sound and controls
 
 Jumpers on the DAC board: FLT = L, DEMP = L, XSMT = H, FMT = L. Full notes: the Radio and Synth READMEs.
 
-### VGA monitor (tested in Ardzy's 07_vga)
+### VGA monitor (Ardzy's 07_vga only, not tested with a monitor)
+
+> [!CAUTION]
+> Not tested by Orphan with a monitor: Ardzy's 07_vga was only self-tested here with nothing plugged in. The wiring
+> below is the one in its guide.
+> - Only **07_vga** makes VGA. No Orphan Games core (NES, Game Boy, ...) has a video output.
+> - **Unplug the VGA adapter before loading any other core.** It uses the same pins as the NES pad reader: if its header
+>   is the one picked for a pad, the adapter can look like a pad adapter and the core then drives those pins.
+> - **Disconnect every hashboard** before loading 07_vga: it drives J6 and J8.
 
 640 x 480 at 60 Hz, 2 bits per colour, from 8 resistors and a VGA (DE-15) socket:
 
@@ -79,23 +87,17 @@ Jumpers on the DAC board: FLT = L, DEMP = L, XSMT = H, FMT = L. Full notes: the 
 The two resistors of a colour join at the VGA pin: a 2-bit DAC into the monitor's 75 ohm input. More colours = more
 resistors per colour (and more pins: use J7, J9 or the others).
 
-### HDMI / DVI monitor (planned: not built or tested yet)
+### HDMI / DVI monitor (planned: DO NOT BUILD AN ADAPTER YET)
 
-The open toolchain's hardware serializer (OSERDESE2) does not work yet, so the plan is the PicoDVI way: fabric shift
-registers into ODDR at 125 MHz (250 Mbit/s per pair, 640 x 480 at 60 Hz), every wire driven as plain 3.3 V logic
-through a **270 ohm** resistor, P and N with opposite bits. It uses the two stock headers' differential pairs:
+> [!CAUTION]
+> No Orphan core outputs HDMI or DVI: there is no bitstream, so an adapter shows nothing. Older versions of this page
+> listed a wiring (J6 + J7, 270 ohm per wire). It was never built or tested and has been taken out.
 
-| HDMI pin | Signal | Header |
-|---|---|---|
-| 1 / 3 | data 2 + / - | J6 pin 5 / pin 15, 270 ohm each |
-| 4 / 6 | data 1 + / - | J6 pin 11 / pin 12, 270 ohm each |
-| 7 / 9 | data 0 + / - | J7 pin 5 / pin 15, 270 ohm each |
-| 10 / 12 | clock + / - | J7 pin 11 / pin 12, 270 ohm each |
-| 2, 5, 8, 11, 17 | shields, DDC ground | GND |
-| 18 | +5 V (some monitors need it to wake up) | a 5 V source through a diode, NOT a header pin |
-
-Use an HDMI breakout board and keep each pair twisted and short (under 10 cm). Status: wiring plan only. The full
-design (and why 720p is out of reach this way) is in [orphan/vizor/BLITTR.md](../orphan/vizor/BLITTR.md).
+The header, the resistors and the pin order are not decided. Two drive types are being considered, and **their cables
+must not be mixed**: true TMDS outputs (no resistors) or plain 3.3 V outputs (a resistor in every wire). Plain 3.3 V
+outputs into a cable without resistors would overload the FPGA pins. Wiring will be published here only after a test
+core has shown a picture on a real screen. Status: [games/hdmi/STATUS.md](../games/hdmi/STATUS.md); background:
+[orphan/vizor/BLITTR.md](../orphan/vizor/BLITTR.md).
 
 ### Radio antennas (Orphan Radio, J8)
 
@@ -123,7 +125,7 @@ SPEKTOR's PROBEZ page and its README.
 - **VIZOR desktop (planned):** a light Orphan desktop in the browser (menu bar, windows for every Orphan tool, a shell).
   No wiring at all: the board serves it over the network.
 - **BLITTR (planned):** an FPGA graphics core for VIZOR that streams real Linux apps to the browser (changed tiles
-  only). Network only; it can also drive the HDMI attachment above.
+  only). Network only (HDMI out is planned, not built).
 
 ---
 [Rev. J. Money - 2026] · by JMSCNC, makers of RotatoCAM · [Buy me a coffee](https://buymeacoffee.com/revjmoney)
