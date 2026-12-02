@@ -32,6 +32,7 @@ footprint. The pins connect straight to the FPGA, so there is nothing to jumper.
 | **[orphan]** Orphan Radio | | | I2S DAC | | | | | antenna in (12), test TX (5), RC feedback (15) | |
 | **[orphan]** Orphan Synth | | | I2S DAC | | | | | | |
 | **[orphan]** SPEKTOR / INJEKTOR 3000 | any | any | any | any | any | CH0-3 | CH4-7 | CH8-11 | CH12-15 |
+| **[orphan]** NES with VGA (orphan_nes_vga) | pad | pad | I2S DAC | pad | pad | red, green | pad 1 | blue, HSYNC, VSYNC | pad 2 |
 | **[orphan]** NES, Game Boy, SMS/GG, Toys, TinyLM, BTC miner | | | | | | | | | |
 | [ardzy] 01 LED strip | | | | | | | WS2812 data (5) | | |
 | [ardzy] 02 pattern gen | | | | | out 0-3 | out 4-7 | out 8-11 | out 12-15 | |
@@ -63,15 +64,17 @@ Projects with an empty row use no header pins: their picture, sound and controls
 
 Jumpers on the DAC board: FLT = L, DEMP = L, XSMT = H, FMT = L. Full notes: the Radio and Synth READMEs.
 
-### VGA monitor (Ardzy's 07_vga only, not tested with a monitor)
+### VGA monitor (NES VGA build and Ardzy's 07_vga, not tested with a monitor)
 
 > [!CAUTION]
 > Not tested by Orphan with a monitor: Ardzy's 07_vga was only self-tested here with nothing plugged in. The wiring
 > below is the one in its guide.
-> - Only **07_vga** makes VGA. No Orphan Games core (NES, Game Boy, ...) has a video output.
+> - Two cores make VGA: **07_vga** and **orphan_nes_vga** (a separate NES build, checked with a fake monitor inside
+>   the FPGA only, see [its README](../games/orphan_nes_vga/README.md)). No other Orphan Games core has a video output.
 > - **Unplug the VGA adapter before loading any other core.** It uses the same pins as the NES pad reader: if its header
 >   is the one picked for a pad, the adapter can look like a pad adapter and the core then drives those pins.
-> - **Disconnect every hashboard** before loading 07_vga: it drives J6 and J8.
+> - **Disconnect every hashboard** (and the radio's antenna parts on J8): both drive J6 and J8 (07_vga at once,
+>   orphan_nes_vga only when switched on).
 
 640 x 480 at 60 Hz, 2 bits per colour, from 8 resistors and a VGA (DE-15) socket:
 

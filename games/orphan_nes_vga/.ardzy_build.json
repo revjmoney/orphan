@@ -1,0 +1,131 @@
+{
+ "orphan_nes_vga.bit": {
+  "board": "s9",
+  "sha256": "b52ab7db5d15e5c3eb6a38a111a2a4ebca907d7ab70db55994e9836a615ff6ab",
+  "date": "2026-12-01 18:12",
+  "report": {
+   "board": "s9",
+   "board_name": "Antminer S9",
+   "part": "xc7z010clg400-1",
+   "top": "top",
+   "seconds": 1264,
+   "date": "2026-12-01 18:12",
+   "used": {
+    "LUT": 4806,
+    "FF": 4728,
+    "BRAM": 56,
+    "DSP": 2,
+    "LUT_RAM": 14,
+    "SRL": 3,
+    "CARRY": 469,
+    "BUFG": 3,
+    "MMCM_PLL": 1
+   },
+   "max": {
+    "LUT": 17600,
+    "FF": 35200,
+    "BRAM": 60,
+    "DSP": 80,
+    "PINS": 100
+   },
+   "pins": 47,
+   "clocks": {
+    "clk": {
+     "fmax": 102.39,
+     "need": 100.0,
+     "pass": true
+    },
+    "hp_clk": {
+     "fmax": 53.47,
+     "need": 21.51,
+     "pass": true
+    }
+   },
+   "hold_problems": 0,
+   "timing_ok": true,
+   "paths": [
+    {
+     "clock": "clk",
+     "cross": false,
+     "start": "u_nes.fr_b[15]",
+     "end": "u_nes.fr_b[15]",
+     "delay": 9.77,
+     "levels": 15,
+     "logic_ns": 2.49,
+     "route_ns": 7.25,
+     "steps": [
+      {
+       "net": "u_nes.fr_b[15]",
+       "ns": 1.18,
+       "src": "orphan_nes_block.v:474"
+      }
+     ]
+    },
+    {
+     "clock": "hp_clk",
+     "cross": false,
+     "start": "u_nes.nes.cpu.AddrBus[0]",
+     "end": "u_nes.memory_dout[7]",
+     "delay": 18.7,
+     "levels": 21,
+     "logic_ns": 5.75,
+     "route_ns": 12.87,
+     "steps": [
+      {
+       "net": "u_nes.nes.cpu.AddrBus[0]",
+       "ns": 0.77,
+       "src": "MicroCode.v:4"
+      },
+      {
+       "net": "u_nes.nes.addr[15]",
+       "ns": 1.05,
+       "src": "nes.v:260"
+      },
+      {
+       "net": "u_nes.memory_dout[7]",
+       "ns": 1.16,
+       "src": "nes.v:261"
+      }
+     ]
+    },
+    {
+     "clock": "posedge clk -> posedge hp_clk",
+     "cross": true,
+     "start": "u_nes.pt_q[19]",
+     "end": "u_nes.pt_q[19]",
+     "delay": 3.56,
+     "levels": 0,
+     "logic_ns": 2.55,
+     "route_ns": 1.0,
+     "steps": [
+      {
+       "net": "u_nes.pt_q[19]",
+       "ns": 1.0,
+       "src": "orphan_nes_block.v:285"
+      }
+     ]
+    },
+    {
+     "clock": "posedge hp_clk -> posedge clk",
+     "cross": true,
+     "start": "lvl[7]",
+     "end": "lvl[7]",
+     "delay": 5.8,
+     "levels": 7,
+     "logic_ns": 1.79,
+     "route_ns": 3.99,
+     "steps": [
+      {
+       "net": "lvl[7]",
+       "ns": 1.17,
+       "src": "orphan_nes_block.v:440"
+      }
+     ]
+    }
+   ],
+   "debug": null,
+   "seed": 1,
+   "ethernet_added": false
+  }
+ }
+}
