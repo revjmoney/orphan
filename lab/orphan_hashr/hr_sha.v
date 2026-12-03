@@ -5,6 +5,7 @@
 // never clash with another copy in the same design), and the block is shifted in one word a clock (win_we, win,
 // W0 first) straight into the message schedule instead of arriving as a 512-bit port, which saves the caller a
 // 512-bit block register (area: the S9 control board's xc7z010 is small). Used by hr_build.v. GPL-3.0-or-later.
+// Changes: Copyright (C) 2026 Rev. J. Money / JMSCNC.COM, makers of RotatoCAM. GPL-3.0-or-later.
 
 module hr_sha256 (
     input  wire         clk,

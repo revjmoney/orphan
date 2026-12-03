@@ -1,6 +1,6 @@
 // [orphan] H4SHR-CH3KR: the L3+ work feeder (ScryptSink) and the nonce router, without hardware.
 //   g++ -O2 -std=c++17 -pthread -o test_scryptsink test_scryptsink.cpp scrypt_sink.cpp bm1485.cpp bm1387.cpp work.cpp sha256.cpp && ./test_scryptsink
-// by JMSCNC, makers of RotatoCAM. [Rev. J. Money - 2026] GPL-3.0-or-later.
+// Copyright (C) 2026 Rev. J. Money / JMSCNC.COM, makers of RotatoCAM. [Rev. J. Money - 2026] GPL-3.0-or-later.
 #include "bm1485.hpp"
 #include "scrypt_sink.hpp"
 #include <cstdio>

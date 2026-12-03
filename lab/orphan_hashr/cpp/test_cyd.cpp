@@ -1,6 +1,6 @@
 // [orphan] H4SHR-CH3KR: checks for the CYD screen (baked font, frame drawing, the rectangle upload, changed rows).
 //   g++ -O2 -std=c++17 -o test_cyd test_cyd.cpp cyd.cpp && ./test_cyd
-// by JMSCNC, makers of RotatoCAM. [Rev. J. Money - 2026] GPL-3.0-or-later.
+// Copyright (C) 2026 Rev. J. Money / JMSCNC.COM, makers of RotatoCAM. [Rev. J. Money - 2026] GPL-3.0-or-later.
 #include "cyd.hpp"
 #include <cstdio>
 #include <memory>

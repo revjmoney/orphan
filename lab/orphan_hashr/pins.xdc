@@ -1,3 +1,4 @@
+# Copyright (C) 2026 Rev. J. Money / JMSCNC.COM, makers of RotatoCAM. GPL-3.0-or-later.
 # [orphan] HASHR: all 36 hashboard header pins J1..J9 (connector pins 5, 11, 12, 15 of each) -> hdr[0..35],
 #   hdr[4*(n-1) + k] = Jn pin (5, 11, 12, 15)[k]. HASHR drives pin 11 (TXD) and pin 15 (RST) of a header only after GO + that header's EN.
 # 3.3 V only, NOT 5 V tolerant. The board has no pull-ups on these pins (measured 2026-11-22 on board 2 with weak FPGA pull-downs: every pin on J1, J2, J4, J5, J6, J7 read 0, so no board pull-up);

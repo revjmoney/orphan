@@ -1,4 +1,4 @@
-// [orphan] H4SHR-CH3KR: SHA-256 (FIPS 180-4). by JMSCNC, makers of RotatoCAM. [Rev. J. Money - 2026] GPL-3.0-or-later.
+// [orphan] H4SHR-CH3KR: SHA-256 (FIPS 180-4). Copyright (C) 2026 Rev. J. Money / JMSCNC.COM, makers of RotatoCAM. [Rev. J. Money - 2026] GPL-3.0-or-later.
 #include "sha256.hpp"
 #include <cstring>
 

@@ -24,7 +24,7 @@
 //     B+21 REG_POP (r, pops) [31] valid, [15:8] chip address, [7:0] register; latches B+22 REG_VALUE
 //     B+23 SENT  B+24 NONCES  B+25 CRC_ERR  B+26 FRAMES  B+27 RX_OVF  B+28 LAST_JID
 //   127 ID "HSD1"
-// by JMSCNC, makers of RotatoCAM. [Rev. J. Money - 2026] GPL-3.0-or-later.
+// Copyright (C) 2026 Rev. J. Money / JMSCNC.COM, makers of RotatoCAM. [Rev. J. Money - 2026] GPL-3.0-or-later.
 
 module hr_disp #(parameter [3:0] SLOT = 4'd2,
                  parameter [8:0] CHAIN_MASK = 9'b011100000) (   // chains that exist: J6, J7, J8 (the stock plugs)

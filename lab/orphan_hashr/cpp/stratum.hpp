@@ -2,7 +2,7 @@
 // hold it), shares are checked against the pool's target, submits are formatted the way pools read them.
 // Header byte rules as Orphan BTC (stratum_btc.header_for): version, ntime and nbits reversed, prevhash 4-byte words
 // reversed, coinbase = coinb1 | extranonce1 | extranonce2 | coinb2, merkle branches as given.
-// by JMSCNC, makers of RotatoCAM. [Rev. J. Money - 2026] GPL-3.0-or-later.
+// Copyright (C) 2026 Rev. J. Money / JMSCNC.COM, makers of RotatoCAM. [Rev. J. Money - 2026] GPL-3.0-or-later.
 #pragma once
 #include "json.hpp"
 #include "work.hpp"

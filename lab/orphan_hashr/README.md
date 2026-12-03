@@ -4,7 +4,7 @@
 the board, talks to its PIC voltage controller, powers the chain only when you click, counts and addresses the chips,
 shows exactly where a chain breaks, reads the board temperatures and lets you clock every chip and every row on its own.
 
-by JMSCNC, makers of RotatoCAM. [Rev. J. Money - 2026] GPL-3.0-or-later.
+by Rev. J. Money / JMSCNC.COM, makers of RotatoCAM. [Rev. J. Money - 2026] GPL-3.0-or-later.
 
 ## Wiring
 

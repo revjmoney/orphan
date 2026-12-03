@@ -86,19 +86,9 @@ resistors**, each pair driven as two opposite single-ended signals. We do the sa
 - An MMCM makes 25 MHz and 125 MHz. Each TMDS channel is an 8b/10b encoder at 25 MHz, a 10-bit shift register at
   125 MHz that hands two bits per clock to an **ODDR** (DDR = 250 Mbit/s). The N pin gets the inverted bits from a
   second ODDR. The clock pair outputs the 25 MHz pixel clock the same way.
-- Every leg goes out as LVCMOS33 with fast slew through a 270 ohm resistor to the HDMI connector.
-- Pins: the two stock headers, using real differential pairs so the P/N wires stay together:
-
-| HDMI pin | Signal | Header pin | through |
-|---|---|---|---|
-| 1 / 3 | data 2 + / - | J6 pin 5 / pin 15 | 270 ohm each |
-| 4 / 6 | data 1 + / - | J6 pin 11 / pin 12 | 270 ohm each |
-| 7 / 9 | data 0 + / - | J7 pin 5 / pin 15 | 270 ohm each |
-| 10 / 12 | clock + / - | J7 pin 11 / pin 12 | 270 ohm each |
-| 2, 5, 8, 11, 17 | shields, DDC ground | GND | |
-| 18 | +5 V | 5 V through a diode (some monitors need it to wake up) | |
-
-- Keep the wires short (under 10 cm) and twist each pair. A cheap HDMI breakout board makes this easy.
+- **Do not build an adapter from this note.** The wiring table that was here (J6 + J7, 270 ohm) was never built or
+  tested and has been taken out. The header, the resistors and the drive type are not decided: see
+  `docs/headers.md`.
 - Risks to test first: whether nextpnr meets 125 MHz for the shift registers and ODDR clocking (our cores reach
   120 to 133 MHz on simpler paths), and whether the monitor accepts the pseudo-differential signal (PicoDVI shows
   most do). If OSERDESE2 gets fixed in the toolchain, switch to it and to TMDS_33.

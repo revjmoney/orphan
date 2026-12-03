@@ -1,6 +1,6 @@
 // [orphan] H4SHR-CH3KR hashrd: known-answer checks for the BM1387 and PIC math (no hardware touched).
 //   g++ -O2 -std=c++17 -o test_hashrd test_hashrd.cpp board.cpp diag.cpp bm1387.cpp pic.cpp hw.cpp mmio.cpp work.cpp sha256.cpp && ./test_hashrd
-// by JMSCNC, makers of RotatoCAM. [Rev. J. Money - 2026] GPL-3.0-or-later.
+// Copyright (C) 2026 Rev. J. Money / JMSCNC.COM, makers of RotatoCAM. [Rev. J. Money - 2026] GPL-3.0-or-later.
 #include "bm1387.hpp"
 #include "board.hpp"
 #include "fanctl.hpp"

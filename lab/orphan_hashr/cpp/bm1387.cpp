@@ -1,4 +1,4 @@
-// [orphan] H4SHR-CH3KR hashrd: BM1387. by JMSCNC, makers of RotatoCAM. [Rev. J. Money - 2026] GPL-3.0-or-later.
+// [orphan] H4SHR-CH3KR hashrd: BM1387. Copyright (C) 2026 Rev. J. Money / JMSCNC.COM, makers of RotatoCAM. [Rev. J. Money - 2026] GPL-3.0-or-later.
 #include "bm1387.hpp"
 
 namespace bm {

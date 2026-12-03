@@ -1,4 +1,4 @@
-// [orphan] H4SHR-CH3KR: SHA-256 (FIPS 180-4), standard library only. by JMSCNC, makers of RotatoCAM.
+// [orphan] H4SHR-CH3KR: SHA-256 (FIPS 180-4), standard library only. Copyright (C) 2026 Rev. J. Money / JMSCNC.COM, makers of RotatoCAM.
 // [Rev. J. Money - 2026] GPL-3.0-or-later.
 #pragma once
 #include <array>

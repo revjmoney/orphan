@@ -13,7 +13,7 @@
 //              are 0 (a nonce may set them: the L3+ BM1485 does, stock L3+ cgminer checks only bit 7 + CRC5). Byte 6
 //              bit 7 set: nonce (chip = byte 0 >> 2, job id = byte 5 & 0x7F, tags from the job table); clear:
 //              register reply (value = bytes 0..3, chip = byte 4, register = byte 5). A failed window drops one byte.
-// by JMSCNC, makers of RotatoCAM. [Rev. J. Money - 2026] GPL-3.0-or-later.
+// Copyright (C) 2026 Rev. J. Money / JMSCNC.COM, makers of RotatoCAM. [Rev. J. Money - 2026] GPL-3.0-or-later.
 
 module hr_chain (
     input  wire         clk,

@@ -1,6 +1,6 @@
 // [orphan] H4SHR-CH3KR hashrd: builder test. The FPGA builds every work from the genesis block as a job (en2 from 0)
 // and feeds the board's chain; every nonce that comes back is rebuilt and re-hashed here (cpp/work.cpp) and counted
-// valid (difficulty 1) or invalid, per chip. by JMSCNC, makers of RotatoCAM. [Rev. J. Money - 2026] GPL-3.0-or-later.
+// valid (difficulty 1) or invalid, per chip. Copyright (C) 2026 Rev. J. Money / JMSCNC.COM, makers of RotatoCAM. [Rev. J. Money - 2026] GPL-3.0-or-later.
 #pragma once
 #include "board.hpp"
 #include <string>

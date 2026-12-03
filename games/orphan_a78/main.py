@@ -118,6 +118,8 @@ if SYS_ID == 'PCE1' and os.environ.get('ORPHAN_FRAME_DMA', '1') != '0':
 HW_PAD_DESIGNS = ('NES1', 'GB01', 'A261', 'A2E1', 'PCE1', 'A781', 'C641')               # designs with orphan_nespad (real NES pads on J1..J9)
 SUB = {'NES1': 0, 'GB01': 1, 'SMS1': 2, 'A261': 4, 'A2E1': 5, 'PCE1': 6, 'A781': 7, 'C641': 8}[SYS_ID]  # picture type in the WebSocket frame (3 = Game Gear)
 AUDIO_HZ = SYS['audio_hz']
+if SYS_ID == 'NES1' and NES_DDR and R(24) == 0x56474131:
+    AUDIO_HZ = 100e6 * 9 / 42 / 448              # orphan_nes_vga's console clock
 WBASE = (bus.m._off >> 2) + SLOT * 1024        # word index of the slot in Ardzy's mapped view
 lock = threading.RLock()
 state = {'game': '', 'running': False, 'fps': 0.0, 'error': '', 'cyd': '', 'hwpads': '', 'hwnever': []}
@@ -715,6 +717,29 @@ def ws_recv(rf):
     return op, bytes(c ^ mask[i % 4] for i, c in enumerate(rf.read(n)))
 
 
+def video_build():
+    """The NES core with VGA out and I2S sound (orphan_nes_vga)."""
+    return SYS_ID == 'NES1' and NES_DDR and R(24) == 0x56474131
+
+
+def video_setup():
+    """orphan_nes_vga: which of its outputs may drive the header pins. ORPHAN_VIDEO (or /etc/orphan/video) = vga, dac
+    or vga,dac; default none. J6 + J8 carry VGA, J3 the PCM5102A: NOTHING else may be plugged in there. A connector in
+    ORPHAN_NES_PADS_NEVER is never driven, whatever this says (the FPGA checks that itself)."""
+    if not video_build():
+        return ''
+    v = os.environ.get('ORPHAN_VIDEO', '')
+    if not v and os.path.exists('/etc/orphan/video'):
+        v = open('/etc/orphan/video').read().strip()
+    want = {x for x in v.lower().replace(' ', '').split(',') if x}
+    never = set(state.get('hwnever', []))
+    on = [k for k, need in (('vga', {6, 8}), ('dac', {3})) if k in want and not need & never]
+    W(23, ('vga' in on) | ('dac' in on) << 1 | 1 << 7)          # (monitor first: 60 whole pictures a second there)
+    atexit.register(lambda: W(23, 0))
+    print('VGA build: VGA pins %s, sound pins %s' % tuple('ON' if k in on else 'off' for k in ('vga', 'dac')), flush=True)
+    return ','.join(on) or 'off'
+
+
 def nes_pads_setup():
     """Real NES pads on the hashboard connectors (NES and Game Boy designs): which connector is pad 1 and pad 2."""
     if SYS_ID not in HW_PAD_DESIGNS or R(10) == 0:   # register 10 reads 0 on a design without the pad reader
@@ -722,7 +747,7 @@ def nes_pads_setup():
     v = os.environ.get('ORPHAN_NES_PADS', '')
     if not v and os.path.exists('/etc/orphan/nespads'):
         v = open('/etc/orphan/nespads').read().strip()
-    v = (v or '1,2').lower()
+    v = (v or ('7,9' if video_build() else '1,2')).lower()
     W(9, 0)                                  # off first: never move the pins while a pad is being driven
     time.sleep(0.005)                        # (one scan is 1 ms)
     # optional: connectors that are never driven or read: ORPHAN_NES_PADS_NEVER or /etc/orphan/nespads-never
@@ -747,6 +772,9 @@ def nes_pads_setup():
     except ValueError:
         print('ORPHAN_NES_PADS=%r: use two different connector numbers 1..9 like 7,8 (or off); keeping J1,J2' % v)
         a, b = 1, 2
+    if video_build() and {a, b} & {3, 6, 8}:
+        print('Real NES pads stay OFF: in the VGA build J3 is the sound DAC and J6 + J8 are VGA. Pick two of J1, J2, J4, J5, J7, J9.', flush=True)
+        return 'off'
     if a in never or b in never:
         print('Real NES pads stay OFF: J%s is in ORPHAN_NES_PADS_NEVER=%s. Pick other connectors, or change that list.'
               % (a if a in never else b, nv), flush=True)
@@ -966,6 +994,7 @@ if __name__ == '__main__':
     state['cyd'] = cyd_host()
     signal.signal(signal.SIGTERM, lambda *a: sys.exit(0))   # so atexit runs when systemd or ardzy stops it
     state['hwpads'] = nes_pads_setup()
+    state['video'] = video_setup()
     if state['hwpads'] not in ('', 'off'):
         time.sleep(0.01)
         hp = nes_pads_state()

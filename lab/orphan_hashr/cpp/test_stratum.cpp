@@ -1,7 +1,7 @@
 // [orphan] H4SHR-CH3KR: known-answer checks for the JSON and stratum message layer (pool job to FPGA job, share
 // target, submit text). The genesis block, split like a pool's mining.notify, must rebuild the genesis header.
 //   g++ -O2 -std=c++17 -o test_stratum test_stratum.cpp stratum.cpp json.cpp work.cpp sha256.cpp && ./test_stratum
-// by JMSCNC, makers of RotatoCAM. [Rev. J. Money - 2026] GPL-3.0-or-later.
+// Copyright (C) 2026 Rev. J. Money / JMSCNC.COM, makers of RotatoCAM. [Rev. J. Money - 2026] GPL-3.0-or-later.
 #include "json.hpp"
 #include "stratum.hpp"
 #include "work.hpp"

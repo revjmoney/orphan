@@ -1,6 +1,6 @@
 // [orphan] H4SHR-CH3KR: scrypt (RFC 7914) known answers, for re-checking L3+ (BM1485) nonces on the ARM.
 //   g++ -O2 -std=c++17 -o test_scrypt test_scrypt.cpp scrypt.cpp sha256.cpp && ./test_scrypt
-// by JMSCNC, makers of RotatoCAM. [Rev. J. Money - 2026] GPL-3.0-or-later.
+// Copyright (C) 2026 Rev. J. Money / JMSCNC.COM, makers of RotatoCAM. [Rev. J. Money - 2026] GPL-3.0-or-later.
 #include "scrypt.hpp"
 #include <cstdio>
 #include <cstring>

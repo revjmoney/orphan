@@ -1,5 +1,5 @@
 // [orphan] H4SHR-CH3KR: the work model. One stratum job + an extranonce2 -> one chip work (midstate, tail, tags).
-// This is the FPGA builder's known-answer oracle and the ARM's share checker. by JMSCNC, makers of RotatoCAM.
+// This is the FPGA builder's known-answer oracle and the ARM's share checker. Copyright (C) 2026 Rev. J. Money / JMSCNC.COM, makers of RotatoCAM.
 // [Rev. J. Money - 2026] GPL-3.0-or-later.
 #pragma once
 #include <array>
