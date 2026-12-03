@@ -2,7 +2,7 @@
 // (HOLD, DIAG, RSTPROBE, KAT, SKOT). Each powers the board itself, so each runs only on a command with Rev present.
 // With the FPGA owning the chain's RX, "bytes back" are the collector's CRC-checked frames (register replies and
 // nonces) and the chain counters, plus the RX pin's level from slot 1.
-// by JMSCNC, makers of RotatoCAM. [Rev. J. Money - 2026] GPL-3.0-or-later.
+// Copyright (C) 2026 Rev. J. Money / JMSCNC.COM, makers of RotatoCAM. [Rev. J. Money - 2026] GPL-3.0-or-later.
 #include "board.hpp"
 #include "bm1387.hpp"
 #include "sha256.hpp"

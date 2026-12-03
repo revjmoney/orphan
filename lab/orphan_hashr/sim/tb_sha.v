@@ -3,7 +3,7 @@
 // the synthesized netlist (sim/net_sha.sh): on 2026-11-24 the RTL passed while Yosys's SRL16E mapping of the message
 // schedule hashed wrong on the board; only the netlist run catches that.
 //   iverilog -g2005 -o sim/tb_sha.vvp sim/tb_sha.v hr_sha.v && vvp -n sim/tb_sha.vvp
-// by JMSCNC, makers of RotatoCAM. [Rev. J. Money - 2026] GPL-3.0-or-later.
+// Copyright (C) 2026 Rev. J. Money / JMSCNC.COM, makers of RotatoCAM. [Rev. J. Money - 2026] GPL-3.0-or-later.
 module tb_sha;
     reg clk = 0; always #5 clk = ~clk;
     reg start = 0, win_we = 0; reg [31:0] win = 0;

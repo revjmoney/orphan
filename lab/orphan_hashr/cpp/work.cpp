@@ -1,4 +1,4 @@
-// [orphan] H4SHR-CH3KR: the work model. by JMSCNC, makers of RotatoCAM. [Rev. J. Money - 2026] GPL-3.0-or-later.
+// [orphan] H4SHR-CH3KR: the work model. Copyright (C) 2026 Rev. J. Money / JMSCNC.COM, makers of RotatoCAM. [Rev. J. Money - 2026] GPL-3.0-or-later.
 #include "work.hpp"
 #include "sha256.hpp"
 #include <cstring>

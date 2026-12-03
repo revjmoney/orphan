@@ -1,4 +1,4 @@
-// [orphan] H4SHR-CH3KR hashrd: the page's HTTP server (see http.hpp). by JMSCNC, makers of RotatoCAM.
+// [orphan] H4SHR-CH3KR hashrd: the page's HTTP server (see http.hpp). Copyright (C) 2026 Rev. J. Money / JMSCNC.COM, makers of RotatoCAM.
 // [Rev. J. Money - 2026] GPL-3.0-or-later.
 #include "http.hpp"
 #include <algorithm>

@@ -4,7 +4,7 @@
 //   iverilog -g2005 -o sim/tb_disp.vvp sim/tb_disp.v hr_disp.v hr_chain.v hr_crc.v hr_uart.v hr_build.v hr_sha.v
 //   vvp -n sim/tb_disp.vvp
 // Prints one line per check and "PASS n/n" or "FAIL".
-// by JMSCNC, makers of RotatoCAM. [Rev. J. Money - 2026] GPL-3.0-or-later.
+// Copyright (C) 2026 Rev. J. Money / JMSCNC.COM, makers of RotatoCAM. [Rev. J. Money - 2026] GPL-3.0-or-later.
 module tb_disp;
     reg clk = 0, rstn = 0;
     always #5 clk = ~clk;                                   // 100 MHz

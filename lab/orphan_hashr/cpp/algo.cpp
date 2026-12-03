@@ -1,4 +1,4 @@
-// [orphan] H4SHR-CH3KR: SHA-256d or scrypt share checks. by JMSCNC, makers of RotatoCAM.
+// [orphan] H4SHR-CH3KR: SHA-256d or scrypt share checks. Copyright (C) 2026 Rev. J. Money / JMSCNC.COM, makers of RotatoCAM.
 // [Rev. J. Money - 2026] GPL-3.0-or-later.
 #include "algo.hpp"
 #include "bm1485.hpp"

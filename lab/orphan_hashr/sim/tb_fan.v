@@ -1,7 +1,7 @@
 `timescale 1ns / 1ps
 // [orphan] H4SHR-CH3KR: self-checking testbench for the orphan_fan rules (a "second" is 1000 clocks here).
 //   iverilog -g2005 -o tb_fan.vvp sim/tb_fan.v orphan_fan.v && vvp tb_fan.vvp
-// by JMSCNC, makers of RotatoCAM. [Rev. J. Money - 2026] GPL-3.0-or-later.
+// Copyright (C) 2026 Rev. J. Money / JMSCNC.COM, makers of RotatoCAM. [Rev. J. Money - 2026] GPL-3.0-or-later.
 module tb_fan;
     reg clk = 0, rstn = 0;
     always #5 clk = ~clk;

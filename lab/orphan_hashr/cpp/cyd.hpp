@@ -2,7 +2,7 @@
 // layout the Python screen drew (power and chip count, header and timer, volts and temperatures or the mining line,
 // the J pins, the 63-chip map, the last log lines), drawn here with a baked bitmap font and sent as RGB565
 // rectangles to the CYD's graphics port (8091, high byte first, hud=0), only the rows that changed.
-// by JMSCNC, makers of RotatoCAM. [Rev. J. Money - 2026] GPL-3.0-or-later.
+// Copyright (C) 2026 Rev. J. Money / JMSCNC.COM, makers of RotatoCAM. [Rev. J. Money - 2026] GPL-3.0-or-later.
 #pragma once
 #include "font_dejavu.hpp"
 #include <atomic>

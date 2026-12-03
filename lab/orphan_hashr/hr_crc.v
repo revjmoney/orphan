@@ -4,7 +4,7 @@
 //                  (cgminer driver-gekko crc16_false; sent big-endian after the 52 packet bytes).
 //   hr_crc5_check  reply check: CRC5 over the first 51 bits of a 7-byte frame, init 0x1F, bit-serial like bmminer's
 //                  CRC5 and cgminer's bmcrc; ok when it equals the low 5 bits of byte 6.
-// by JMSCNC, makers of RotatoCAM. [Rev. J. Money - 2026] GPL-3.0-or-later.
+// Copyright (C) 2026 Rev. J. Money / JMSCNC.COM, makers of RotatoCAM. [Rev. J. Money - 2026] GPL-3.0-or-later.
 
 module hr_crc16 (
     input  wire        clk,

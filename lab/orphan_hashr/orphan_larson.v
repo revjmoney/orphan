@@ -8,7 +8,7 @@
 // short gaps between nonce ranges do not restart the eye. Otherwise the LEDs show the design's own status (idle_n).
 // Registers (word index):  0 ID "LRS1" (0x4C525331)   1 MODE [0] scanner on
 // LEDs are active low (0 = lit), like the S9 board's D5..D8.
-// by JMSCNC, makers of RotatoCAM. [Rev. J. Money - 2026] GPL-3.0-or-later.
+// Copyright (C) 2026 Rev. J. Money / JMSCNC.COM, makers of RotatoCAM. [Rev. J. Money - 2026] GPL-3.0-or-later.
 module orphan_larson #(parameter [3:0] SLOT = 4'd5, parameter [17:0] STEP = 18'd195312,
                        parameter integer PWM_BITS = 16, parameter [27:0] HOLD = 28'd200_000_000) (
     input  wire        clk,

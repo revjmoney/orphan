@@ -1,7 +1,7 @@
 // [orphan] H4SHR-CH3KR: checks for the dev fee schedule (3 %, 97 minutes to the user, 3 to the developer, ledger kept
 // across restarts; the same rule as orphan/devfee.py).
 //   g++ -O2 -std=c++17 -o test_devfee test_devfee.cpp devfee.cpp json.cpp && ./test_devfee
-// by JMSCNC, makers of RotatoCAM. [Rev. J. Money - 2026] GPL-3.0-or-later.
+// Copyright (C) 2026 Rev. J. Money / JMSCNC.COM, makers of RotatoCAM. [Rev. J. Money - 2026] GPL-3.0-or-later.
 #include "devfee.hpp"
 #include "json.hpp"
 #include <cmath>

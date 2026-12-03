@@ -1,7 +1,7 @@
 // [orphan] H4SHR-CH3KR: known-answer checks for the C++ work model (the FPGA builder's oracle), and the testbench
 // vector writer.
 //   g++ -O2 -std=c++17 -o test_work test_work.cpp sha256.cpp work.cpp && ./test_work && ./test_work vec ../sim/vec
-// by JMSCNC, makers of RotatoCAM. [Rev. J. Money - 2026] GPL-3.0-or-later.
+// Copyright (C) 2026 Rev. J. Money / JMSCNC.COM, makers of RotatoCAM. [Rev. J. Money - 2026] GPL-3.0-or-later.
 #include "sha256.hpp"
 #include "work.hpp"
 #include <cstdio>

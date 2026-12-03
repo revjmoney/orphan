@@ -1,5 +1,5 @@
 // [orphan] H4SHR-CH3KR: scrypt (RFC 7914): HMAC-SHA256, PBKDF2, Salsa20/8, BlockMix, ROMix. Standard library only.
-// by JMSCNC, makers of RotatoCAM. [Rev. J. Money - 2026] GPL-3.0-or-later.
+// Copyright (C) 2026 Rev. J. Money / JMSCNC.COM, makers of RotatoCAM. [Rev. J. Money - 2026] GPL-3.0-or-later.
 #include "scrypt.hpp"
 #include "sha256.hpp"
 #include <cstring>

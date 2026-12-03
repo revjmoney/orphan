@@ -1,4 +1,4 @@
-// [orphan] H4SHR-CH3KR hashrd: PIC control. by JMSCNC, makers of RotatoCAM. [Rev. J. Money - 2026] GPL-3.0-or-later.
+// [orphan] H4SHR-CH3KR hashrd: PIC control. Copyright (C) 2026 Rev. J. Money / JMSCNC.COM, makers of RotatoCAM. [Rev. J. Money - 2026] GPL-3.0-or-later.
 #include "pic.hpp"
 #include <chrono>
 #include <cstdio>

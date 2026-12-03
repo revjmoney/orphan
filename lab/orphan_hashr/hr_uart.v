@@ -1,6 +1,6 @@
 `timescale 1ns / 1ps
 // [orphan] H4SHR-CH3KR: 8N1 UART receiver and transmitter for the hashboard chain (moved out of hashr.v).
-// by JMSCNC, makers of RotatoCAM. [Rev. J. Money - 2026] GPL-3.0-or-later.
+// Copyright (C) 2026 Rev. J. Money / JMSCNC.COM, makers of RotatoCAM. [Rev. J. Money - 2026] GPL-3.0-or-later.
 
 // 8N1 receiver, samples mid-bit (same scheme as INTERSEKTOR's ik_uart_rx).
 module hr_uart_rx (

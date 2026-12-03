@@ -1,7 +1,7 @@
 // [orphan] H4SHR-CH3KR hashrd: the Orphan dev fee, 3 % of mining time, ON by default, opt-out. The same rule as
 // orphan/devfee.py: for every 97 minutes mined to the user's wallet, 3 minutes go to the developer's pool account
 // (Rev's Mining-Dutch account, SHA-256); time mined is kept in a ledger so a restart never skips the fee or charges
-// it twice. by JMSCNC, makers of RotatoCAM. [Rev. J. Money - 2026] GPL-3.0-or-later.
+// it twice. Copyright (C) 2026 Rev. J. Money / JMSCNC.COM, makers of RotatoCAM. [Rev. J. Money - 2026] GPL-3.0-or-later.
 #pragma once
 #include <string>
 #include <utility>

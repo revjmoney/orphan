@@ -1,5 +1,6 @@
 # L3+ voltage step tool for the hashr FPGA I2C master (slot 1, reg 3): read (55 AA 18) or set (55 AA 10 b) the PIC's
 # stored voltage byte. usage: picvolt.py <J number> [byte]   (no byte: read only)
+# Copyright (C) 2026 Rev. J. Money / JMSCNC.COM, makers of RotatoCAM. GPL-3.0-or-later.
 import mmap, os, struct, sys, time
 
 fd = os.open('/dev/mem', os.O_RDWR | os.O_SYNC)

@@ -9,7 +9,7 @@
 //   fan auto | fan manual <pct> | fan curve <lo_c> <hi_c>
 // Power goes on only on a power_on command (Rev's rule: the owner is there); the renew timer, the 90 C board cut and
 // the 60 s no-temperature cut run once a second.
-// by JMSCNC, makers of RotatoCAM. [Rev. J. Money - 2026] GPL-3.0-or-later.
+// Copyright (C) 2026 Rev. J. Money / JMSCNC.COM, makers of RotatoCAM. [Rev. J. Money - 2026] GPL-3.0-or-later.
 #include "bm1387.hpp"
 #include "board.hpp"
 #include "cyd.hpp"
@@ -221,6 +221,7 @@ struct Daemon {
             fan.rules(true, true);
             settings.set("fan_lo", lo);
             settings.set("fan_hi", hi);
+            settings.set("fan_mode", std::string("curve"));
             save_settings();
             return "fan curve " + std::to_string(lo) + " to " + std::to_string(hi) + " C\n";
         }
@@ -231,6 +232,9 @@ struct Daemon {
             fan.rules(true, false);
             fan.duty(pct);
             follow.mirror(pct);
+            settings.set("fan_mode", std::string("manual"));
+            settings.set("fan_duty", pct);
+            save_settings();
             return "fan manual " + std::to_string(pct) + " %\n";
         }
         return "fan curve [lo hi] | fan manual <pct>\n";
@@ -1475,6 +1479,13 @@ int main(int argc, char** argv) {
         if (all_off) {
             d.fan.powered(false);
             logline("hashrd up: fans low, nothing powered");
+        }
+        if (d.settings["fan_mode"].str() == "manual") {   // a pinned manual fan duty survives a reboot (the FPGA fan core resets to the curve on a bitstream reload)
+            int fd = std::max(20, std::min(100, int(d.settings["fan_duty"].num(100))));
+            d.fan.rules(true, false);
+            d.fan.duty(fd);
+            d.follow.mirror(fd);
+            logline("fan: restored manual " + std::to_string(fd) + " % from the last run");
         }
         std::thread([]() {
             for (;;) {

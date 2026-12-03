@@ -4,7 +4,7 @@
 // the board), 5 s, reset pulse twice, count, address 0, 3, 6 ..., PLL, MISC, sensor, open blocks, ticket mask 0xFF.
 // Safety: owner-present timer, PIC heartbeat, 86 C cut (stock), no temperature for 60 s cut. Works come from the ARM
 // (scrypt_sink.hpp) through the chain's raw command path; the chain's FPGA work sender stays off.
-// by JMSCNC, makers of RotatoCAM. [Rev. J. Money - 2026] GPL-3.0-or-later.
+// Copyright (C) 2026 Rev. J. Money / JMSCNC.COM, makers of RotatoCAM. [Rev. J. Money - 2026] GPL-3.0-or-later.
 #pragma once
 #include "bm1485.hpp"
 #include "hw.hpp"

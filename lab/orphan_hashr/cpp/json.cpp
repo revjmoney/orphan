@@ -1,4 +1,4 @@
-// [orphan] H4SHR-CH3KR hashrd: JSON reader and writer. by JMSCNC, makers of RotatoCAM. [Rev. J. Money - 2026]
+// [orphan] H4SHR-CH3KR hashrd: JSON reader and writer. Copyright (C) 2026 Rev. J. Money / JMSCNC.COM, makers of RotatoCAM. [Rev. J. Money - 2026]
 // GPL-3.0-or-later.
 #include "json.hpp"
 #include <cmath>

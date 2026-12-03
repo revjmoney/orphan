@@ -1,7 +1,7 @@
 `timescale 1ns / 1ps
 // [orphan] H4SHR-CH3KR simulation bench for hashr.v: behavioural UART receiver/sender on header J8 (h = 7) and a
 // behavioural I2C slave (a PIC at 0x57 that ACKs and answers 0x03). Prints PASS/FAIL lines, then DONE <fails>.
-// by JMSCNC, makers of RotatoCAM. [Rev. J. Money - 2026] GPL-3.0-or-later.
+// Copyright (C) 2026 Rev. J. Money / JMSCNC.COM, makers of RotatoCAM. [Rev. J. Money - 2026] GPL-3.0-or-later.
 module tb;
     reg clk = 0, rstn = 0;
     always #5 clk = ~clk;                       // 100 MHz

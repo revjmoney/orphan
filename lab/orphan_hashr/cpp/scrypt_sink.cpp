@@ -1,4 +1,4 @@
-// [orphan] H4SHR-CH3KR: L3+ works from the ARM, and the nonce split. by JMSCNC, makers of RotatoCAM.
+// [orphan] H4SHR-CH3KR: L3+ works from the ARM, and the nonce split. Copyright (C) 2026 Rev. J. Money / JMSCNC.COM, makers of RotatoCAM.
 // [Rev. J. Money - 2026] GPL-3.0-or-later.
 #include "scrypt_sink.hpp"
 #include "bm1485.hpp"
