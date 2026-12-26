@@ -38,15 +38,18 @@ echo "base: $(du -sh --exclude=boot "$M" 2>/dev/null | cut -f1) used, card layou
 banner "2/6  packages (apt inside the ARM system, through qemu)"
 cp /usr/bin/qemu-arm-static "$M/usr/bin/"
 mount --bind /dev "$M/dev"; mount --bind /dev/pts "$M/dev/pts"; mount -t proc proc "$M/proc"; mount -t sysfs sys "$M/sys"
-cp "$M/etc/resolv.conf" "$M/etc/resolv.conf.orphan-build" 2>/dev/null || true
-rm -f "$M/etc/resolv.conf"; cp /etc/resolv.conf "$M/etc/resolv.conf"
+rm -f "$M/etc/resolv.conf"; cp /etc/resolv.conf "$M/etc/resolv.conf"   # this PC's DNS, only for apt; linked back below
 printf '#!/bin/sh\nexit 101\n' > "$M/usr/sbin/policy-rc.d"; chmod 755 "$M/usr/sbin/policy-rc.d"   # no services start in the chroot
 chroot "$M" apt-get update -qq
 chroot "$M" env DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends $PKGS
 chroot "$M" apt-get clean
+chroot "$M" systemctl enable systemd-resolved      # the board's DNS (router, from DHCP); stops the build if it is missing
 rm -rf "$M/var/lib/apt/lists/"*
 rm -f "$M/usr/sbin/policy-rc.d" "$M/usr/bin/qemu-arm-static"
-rm -f "$M/etc/resolv.conf"; [ -e "$M/etc/resolv.conf.orphan-build" ] && mv "$M/etc/resolv.conf.orphan-build" "$M/etc/resolv.conf"
+# Always a link to systemd-resolved, never a saved copy: Ardzy's image has a leftover WSL file (nameserver
+# 10.255.255.254) where the link points, and copying it froze that dead DNS server into the card.
+# Relative, so it also stays inside the image while it is mounted here.
+ln -sfn ../run/systemd/resolve/stub-resolv.conf "$M/etc/resolv.conf"
 
 banner "3/6  Orphan"
 # Ardzy's 19 example projects (LED strips, VGA, steppers, RISC-V, AI...) come from Ardzy's own repo; Orphan's
