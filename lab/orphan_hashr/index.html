@@ -101,7 +101,7 @@ footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;color:v
 
 <!-- ============================== OVERVIEW ============================== -->
 <div class="tab" id="tab-overview" role="tabpanel">
-  <section class="bar" aria-label="Start everything"><button id="bStartAll" class="primary" title="Powers on every plugged hashboard that is off, at the volts and MHz it last ran at, then starts the S9 and L3+ miners on their last pools">START MINING ON ALL BOARDS</button><span class="sub">every plugged board, its last settings, both miners</span></section>
+  <section class="bar" aria-label="Start everything"><button id="bStartAll" class="primary" title="Powers on every plugged hashboard that is off, at the volts and MHz it last ran at, then starts the S9 and L3+ miners on their last pools">START MINING ON ALL BOARDS</button><span class="sub">every plugged board, its last settings, both miners</span><label title="After a power cut or a restart the boards power on and mine by themselves, 20 seconds after the program starts"><input id="autostart" type="checkbox"> start by itself after a power cut</label></section>
   <section class="metrics" aria-label="Totals">
     <div class="metric good"><small>S9 hashrate (SHA-256)</small><strong id="oS9">-</strong></div>
     <div class="metric good"><small>L3+ hashrate (Scrypt)</small><strong id="oL3">-</strong></div>
@@ -455,6 +455,7 @@ function render(){
   $('fanMode').textContent=F.mode==='manual'?'MANUAL '+F.duty+' %':F.mode==='curve'?'CURVE '+F.lo+'-'+F.hi+' °C':'-';
   if(!fanSeen&&F.lo!=null){fanSeen=1;$('fanLo').value=F.lo;$('fanHi').value=F.hi}
   if(document.activeElement!==$('fanPct')&&F.duty!=null){$('fanPct').value=F.duty;$('fanPctV').textContent=F.duty+' %'}
+  if(document.activeElement!==$('autostart'))$('autostart').checked=!!S.autostart;
   if(!timerSeen&&S.timer_min!=null){timerSeen=1;$('timerOn').checked=S.timer_on!==false;$('timerMin').value=S.timer_min}
 }
 function addLog(entries){const L=$('log');for(const e of entries){const d=document.createElement('div');d.className=e.level;d.textContent=new Date(e.t*1000).toLocaleTimeString()+'  '+e.msg;L.appendChild(d);seq=Math.max(seq,e.seq)}
@@ -465,6 +466,7 @@ $('bSel').onchange=()=>{board=$('bSel').value;sel=null;poll()};
 $('bMine').onclick=()=>post('mine_start',{pool:$('pool').value.trim(),user:$('user').value.trim(),password:$('pass').value.trim()});
 $('bMineStop').onclick=()=>post('mine_stop');
 $('bStartAll').onclick=()=>post('mine_all');
+$('autostart').onchange=()=>post('autostart',{on:$('autostart').checked});
 $('bTimer').onclick=()=>post('timer',{on:$('timerOn').checked,minutes:+$('timerMin').value});
 $('bPlan').onclick=()=>post('plan',{mode:$('plan').value,minutes:+$('planMin').value,solo_pool:$('soloPool').value.trim(),solo_user:$('soloUser').value.trim(),solo_password:$('soloPass').value.trim()});
 $('bFanCurve').onclick=()=>post('fan',{mode:'curve',lo:+$('fanLo').value,hi:+$('fanHi').value});

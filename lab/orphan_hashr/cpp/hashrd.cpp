@@ -7,7 +7,8 @@
 //   pic_info | set_volts v | set_chip i mhz|off | set_row r mhz|off | set_all mhz   (each may end with J6, J7 or J8)
 //   hold [volts] [seconds] [J] | diag [volts] [J] | rstprobe [volts] [J] | kat [J] | skot [J]   (diagnostics, Rev present)
 //   fan auto | fan manual <pct> | fan curve <lo_c> <hi_c>
-// Power goes on only on a power_on command (Rev's rule: the owner is there); the renew timer, the 90 C board cut and
+// Power goes on only on a power_on command (Rev's rule: the owner is there), or by itself 20 s after a start when
+// "autostart on" was chosen (Rev, 2026-12-27, for the heater; off unless chosen); the renew timer, the 90 C board cut and
 // the 60 s no-temperature cut run once a second.
 // Copyright (C) 2026 Rev. J. Money / JMSCNC.COM, makers of RotatoCAM. [Rev. J. Money - 2026] GPL-3.0-or-later.
 #include "bm1387.hpp"
@@ -148,7 +149,7 @@ struct Daemon {
             Board* b = new Board(bus, hr, fan, h);
             b->log = logline;
             b->others_on = [this, h] { return fleet::others_on(views(), h); };
-            b->on_temp = [this] { int t = fleet::hottest(views()); if (t >= 0) fan.temp(t); fan_tick(); };
+            b->on_temp = [this] { int t = fleet::hottest(views()); if (t >= 0) fan.temp(t); fan_tick(t); };
             boards[h].reset(b);
         }
         return boards[h].get();
@@ -158,7 +159,7 @@ struct Daemon {
             L3Board* b = new L3Board(bus, hr, fan, h);
             b->log = logline;
             b->others_on = [this, h] { return fleet::others_on(views(), h); };
-            b->on_temp = [this] { int t = fleet::hottest(views()); if (t >= 0) fan.temp(t); fan_tick(); };
+            b->on_temp = [this] { int t = fleet::hottest(views()); if (t >= 0) fan.temp(t); fan_tick(t); };
             l3[h].reset(b);
         }
         return l3[h].get();
@@ -194,7 +195,9 @@ struct Daemon {
     // ---- fan modes (fanctl.hpp): the curve until VIZOR's FAN slider moves, then the slider until the CURVE button
     FanFollow follow;
     std::mutex fan_mu;
-    void fan_tick() {
+    int slider = -1;                               // manual: the duty Rev asked for, which the guard may exceed (-1: curve)
+    bool guarding = false;
+    void fan_tick(int hottest_c) {
         std::lock_guard<std::mutex> g(fan_mu);
         int d = fan.duty_set();
         if (follow.moved(d)) {
@@ -202,11 +205,20 @@ struct Daemon {
                 fan.rules(true, false);
                 logline("fan: the FAN slider moved to " + std::to_string(d) + " %, manual until CURVE");
             }
-            return;
+            slider = d;
         }
         if (fan.auto_curve()) {                    // the slider shows what the curve drives
             int a = fan.applied();
             if (a != d) { fan.duty(a); follow.mirror(a); }
+            return;
+        }
+        if (slider < 0) slider = d;
+        int want = fan_guard(slider, hottest_c);
+        if (want != d) { fan.duty(want); follow.mirror(want); }
+        if (guarding ? hottest_c <= GUARD_LO - 5 : want > slider) {   // 5 C apart, so the log does not flap
+            guarding = !guarding;
+            logline(guarding ? "fan: " + std::to_string(hottest_c) + " C is too hot for the manual " + std::to_string(slider) + " %, speeding up until it cools"
+                             : "fan: cooled to " + std::to_string(hottest_c) + " C, back to the manual " + std::to_string(slider) + " %");
         }
     }
     std::string fan_cmd(std::istringstream& in) {  // fan curve [lo hi] | fan manual <pct>
@@ -219,6 +231,8 @@ struct Daemon {
             if (!fan_curve_ok(lo, hi)) return "failed: curve 20 to 90 C, the top at least 5 C over the bottom\n";
             fan.curve(lo, hi);
             fan.rules(true, true);
+            slider = -1;
+            guarding = false;
             settings.set("fan_lo", lo);
             settings.set("fan_hi", hi);
             settings.set("fan_mode", std::string("curve"));
@@ -232,12 +246,24 @@ struct Daemon {
             fan.rules(true, false);
             fan.duty(pct);
             follow.mirror(pct);
+            slider = pct;
             settings.set("fan_mode", std::string("manual"));
             settings.set("fan_duty", pct);
             save_settings();
             return "fan manual " + std::to_string(pct) + " %\n";
         }
         return "fan curve [lo hi] | fan manual <pct>\n";
+    }
+
+    // autostart on|off: START MINING ON ALL BOARDS by itself after a power cut or restart (Rev, 2026-12-27)
+    std::string autostart_cmd(std::istringstream& in) {
+        std::string v;
+        in >> v;
+        if (v != "on" && v != "off") return "autostart on|off\n";
+        settings.set("autostart", v == "on");
+        save_settings();
+        logline("auto start after a power cut or restart: " + v);
+        return "autostart " + v + "\n";
     }
 
     // timer on|off [minutes]: the owner-present power timer; switching it on or changing it starts it over
@@ -810,6 +836,7 @@ struct Daemon {
         s.set("mhz_table", tab);
         s.set("timer_left_s", on && Board::ptimer.on ? json::Value(b->timer_left()) : json::Value());
         s.set("timer_on", Board::ptimer.on.load());
+        s.set("autostart", settings["autostart"].boolean());
         s.set("timer_min", Board::ptimer.seconds / 60);
         s.set("busy", b && (b->power_name() == "starting" || b->power_name() == "stopping"));
         json::Value all = json::Value::array();
@@ -1023,7 +1050,8 @@ struct Daemon {
                 }
             cmd = "plan " + m + " " + num("minutes", 60);
             if (!url.empty()) cmd += " " + url + " " + user + " " + (pass.empty() ? "x" : pass);
-        } else if (op == "devfee") cmd = std::string("devfee ") + (a["on"].boolean() ? "on" : "off");
+        } else if (op == "autostart") cmd = std::string("autostart ") + (a["on"].boolean() ? "on" : "off");
+        else if (op == "devfee") cmd = std::string("devfee ") + (a["on"].boolean() ? "on" : "off");
         else if (op == "mine_start") {
             std::string url = a["pool"].str(), user = a["user"].str(), pass = a["password"].str();
             if (url.empty()) url = "stratum+tcp://americas.mining-dutch.nl:9996";
@@ -1382,6 +1410,7 @@ struct Daemon {
             return std::string("dev fee ") + (fee.enabled ? "on (3 %, thank you)" : "off") + "\n";
         }
         if (c == "timer") return timer_cmd(in);
+        if (c == "autostart") return autostart_cmd(in);
         if (c == "kind") return kind_cmd(in);
         if (c == "smine_start") return smine_start(in);
         if (c == "mine_all") return mine_all();
@@ -1391,7 +1420,7 @@ struct Daemon {
         if (c == "plan") return plan_cmd(in);
         return "commands: status detect power_on [volts] [mhz] [J] power_off renew patterns [n] builder_test [s] "
                "mine_start [pool] [user] [pass] mine_stop mine_status devfee on|off pic_info set_volts set_chip "
-               "set_row set_all hold diag rstprobe kat skot fan plan timer kind smine_start smine_stop ...\n";
+               "set_row set_all hold diag rstprobe kat skot fan plan timer autostart kind smine_start smine_stop ...\n";
     }
 
     void serve() {
@@ -1485,6 +1514,7 @@ int main(int argc, char** argv) {
             d.fan.rules(true, false);
             d.fan.duty(fd);
             d.follow.mirror(fd);
+            d.slider = fd;
             logline("fan: restored manual " + std::to_string(fd) + " % from the last run");
         }
         std::thread([]() {
@@ -1514,6 +1544,14 @@ int main(int argc, char** argv) {
                 if (r.method == "POST" && r.path == "/api/action") return {200, "application/json", d.action_json(r.body)};
                 return {404, "text/plain", "not found\n"};
             }, logline);
+        }).detach();
+        if (d.settings["autostart"].boolean()) std::thread([] {
+            logline("auto start: every board and both miners in 20 s");
+            std::this_thread::sleep_for(std::chrono::seconds(20));
+            if (!d.settings["autostart"].boolean()) return;   // switched off meanwhile
+            std::string r = d.mine_all();
+            while (!r.empty() && r.back() == '\n') r.pop_back();
+            logline("auto start: " + r);
         }).detach();
         d.serve();
     } catch (const std::exception& e) {

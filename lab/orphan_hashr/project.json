@@ -4,7 +4,7 @@
   "category": "Test and measurement",
   "branch": "mining",
   "level": "advanced",
-  "summary": "Test an Antminer S9 hashboard (BM1387) on the S9 control board: finds the board on any J header, talks to its PIC voltage controller, powers the chain only when you click (and only while you renew the timer), counts and addresses the 63 chips, shows where the chain breaks, reads the board temperatures, and draws all 63 chips (21 rows of 3) with per-chip and per-row clocks and an OFF (minimum clock) for each. Safety: 9.40 V ceiling, power off above 90 C board temp, without a temperature reading, on any crash. by JMSCNC, makers of RotatoCAM.",
+  "summary": "Test an Antminer S9 hashboard (BM1387) on the S9 control board: finds the board on any J header, talks to its PIC voltage controller, powers the chain only when you click (or by itself after a power cut, if you switch that on) and only while you renew the timer, counts and addresses the 63 chips, shows where the chain breaks, reads the board temperatures, and draws all 63 chips (21 rows of 3) with per-chip and per-row clocks and an OFF (minimum clock) for each. Safety: 9.40 V ceiling, power off above 90 C board temp, without a temperature reading, on any crash. by JMSCNC, makers of RotatoCAM.",
   "quickstart": [
     "Hashboard on any J header (J6-J8 are fitted on stock boards), its 12 V from a PSU that also feeds the control board, a fan blowing through the heatsinks.",
     "Load orphan_hashr: hashrd (C++) starts and its page opens on port 8000. SCAN finds the board, PIC INFO reads its controller (no voltage yet).",

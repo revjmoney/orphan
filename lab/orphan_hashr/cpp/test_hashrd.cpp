@@ -113,6 +113,11 @@ int main() {
         check(fan_curve_ok(30, 60) && fan_curve_ok(20, 90) && !fan_curve_ok(19, 60) && !fan_curve_ok(30, 91) &&
               !fan_curve_ok(50, 54) && !fan_curve_ok(60, 30), "fan curve: 20..90 C, top at least 5 C over bottom");
     }
+    {                                              // manual fan: the slider rules until a board runs hot (2026-12-26)
+        check(fan_guard(20, 60) == 20 && fan_guard(20, 75) == 20 && fan_guard(20, -1) == 20, "fan guard: cool or no reading -> the slider");
+        check(fan_guard(20, 80) == 64 && fan_guard(20, 84) == 100 && fan_guard(20, 86) == 100, "fan guard: hot -> up to 100 % before the 86 C cut");
+        check(fan_guard(90, 80) == 90 && fan_guard(100, 90) == 100, "fan guard: never slower than the slider");
+    }
     std::printf("%s %d/%d\n", pass == total ? "PASS" : "FAIL", pass, total);
     return pass == total ? 0 : 1;
 }

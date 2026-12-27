@@ -92,3 +92,17 @@
   RSTPROBE (reset = RST low, all 63 answer after a 0-then-1 pulse), HOLD (switched itself off after 15 s), SKOT.
 - Found on the board: reading both temperature sensors broke the sensor setup (the I2C reply is read from the current
   host, which was not set yet); the 60 s no-temperature cut powered the board off as designed. Fixed.
+
+## Auto start, fan guard, TCP_NODELAY (2026-12-27)
+
+- Auto start (off by default): the checkbox next to START MINING ON ALL BOARDS, or `./app autostart on|off`. 20 s after
+  hashrd starts it does what that button does: every plugged board at its last volts and clock, then both miners. Saved
+  in `settings.local.json`. The renew timer still counts.
+- Fan guard: a manual fan setting had no temperature protection (slider at 10 %, an L3+ board hit its 86 C cut four
+  minutes later). Up to 75 C the setting rules, above it the fan rises to 100 % at 84 C (`fan_guard` in `fanctl.hpp`).
+- Pool connection: TCP_NODELAY, so the board never holds a share back for the ACK of the one before it. A small gain:
+  the median answer to a share sent while another was unanswered went from 1.8 to 1.3 s (one pool, 4 h before, 2 h
+  after). One share in ten on an idle line still takes about 1.5 s, so the rest of the wait is not on the board. L3+
+  shares that came too late went from 2.8 to 2.0 %, too few to prove the change did it.
+- Board test, two L3+ and one S9: a full reload brought all three boards and both miners back in 77 s; the fan slider at
+  10 % under full load settled at 46 to 55 %, no board cut. A real mains power cut was not tested.

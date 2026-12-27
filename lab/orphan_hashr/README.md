@@ -1,8 +1,9 @@
 # ORPHAN H4SHR-CH3KR: S9 hashboard tester
 
 [orphan] Test an Antminer S9 hashboard (63 x BM1387) on the S9 control board that was made for it. H4SHR-CH3KR finds
-the board, talks to its PIC voltage controller, powers the chain only when you click, counts and addresses the chips,
-shows exactly where a chain breaks, reads the board temperatures and lets you clock every chip and every row on its own.
+the board, talks to its PIC voltage controller, powers the chain only when you click (or by itself after a power cut,
+if you switch that on), counts and addresses the chips, shows exactly where a chain breaks, reads the board
+temperatures and lets you clock every chip and every row on its own.
 
 by Rev. J. Money / JMSCNC.COM, makers of RotatoCAM. [Rev. J. Money - 2026] GPL-3.0-or-later.
 
@@ -49,7 +50,10 @@ the chips can't be unpowered one by one, and a row may not run more than 25 % aw
 - Power off: above 90 C board temperature (the hottest sensor); without a temperature reading 60 s after the DC-DC
   switched on; when the renew timer runs out; on any error; when the service stops. The fans follow the hottest
   reading of every powered board. With several boards on, switching one off never touches the others.
-- Power-on is never automatic and never saved.
+- Power-on is never automatic unless you choose it: tick **start by itself after a power cut** next to START MINING ON
+  ALL BOARDS (or `./app autostart on`) and hashrd powers every plugged board at its last volts and clock and starts
+  both miners 20 s after it starts. Off by default. Untick it before you work on a board. The renew timer still
+  counts, so switch the timer off too if the boards should keep running.
 
 ## hashrd (C++, the whole program)
 
@@ -72,7 +76,8 @@ First run on the eBay board, J6, 2026-11-24: 63 of 63 chips found all 8 patterns
 divider 3 (1.5625 Mbaud class link) at 400 MHz works; temperatures 24 C board, 30 C chip through chip 61.
 
 Fans (slot 15) follow the temperature on their own: 20 % while no board is powered, the 40 to 75 C curve (20 to
-100 %) while one is, 100 % if no temperature arrives for 10 s, and nothing under 20 %.
+100 %) while one is, 100 % if no temperature arrives for 10 s, and nothing under 20 %. A manual fan setting holds until
+the hottest sensor passes 75 C; then hashrd speeds the fan up by itself, to 100 % at 84 C, and goes back when it cools.
 
 ### The work builder (slots 3 and 4)
 
